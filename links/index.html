@@ -8,10 +8,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
+  @font-face {
+    font-family: "PixelMplus12";
+    src: url("fonts/PixelMplus12-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "PixelMplus12";
+    src: url("fonts/PixelMplus12-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif;
+    font-family: "PixelMplus12", "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif;
     background: linear-gradient(180deg, #9a9a9a 0%, #b5b5b5 40%, #8f8f8f 100%);
     min-height: 100vh;
     padding: 10px 6px 30px;
@@ -69,7 +81,7 @@
   .winbtn {
     width: 22px; height: 20px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 12px; line-height: 1; font-family: sans-serif; font-weight: bold;
+    font-size: 12px; line-height: 1; font-weight: bold;
   }
 
   /* ===== メニューバー ===== */
@@ -174,7 +186,7 @@
   @media (max-width: 480px) {
     .posts { padding: 8px 0 0; }
     .posts img { margin-bottom: 10px; }
-    .titlebar { font-size: 13.5px; }
+    .titlebar { font-size: 12px; letter-spacing: 0; }
     .bio { font-size: 13.5px; padding: 12px 10px 2px; }
   }
 </style>
@@ -184,7 +196,7 @@
 
   <!-- タイトルバー -->
   <div class="titlebar">
-    <span class="ttl">socials.exe　　 ここはリンクまとめのページ</span>
+    <span class="ttl">socials.exe　ここはリンクまとめのページ</span>
     <span class="winbtns">
       <span class="winbtn bevel"><span class="press">_</span></span>
       <span class="winbtn bevel"><span class="press">□</span></span>
