@@ -447,7 +447,7 @@
       @media (max-width: 820px) {
         /* 下パディング：パネルを画面の下端近くまで伸ばすため、セーフエリア＋最小限だけ残す。
            左右も最小限まで詰め、盤のキャンバス幅を少しでも稼ぐ */
-        .wrap { padding: 3px 2px calc(3px + env(safe-area-inset-bottom, 0px)); gap: 2px; }
+        .wrap { padding: 2px 2px calc(3px + env(safe-area-inset-bottom, 0px)); gap: 1px; }
         .versus { gap: 6px; }
         .kedama-face { width: 36px; height: 36px; }
         .bubble { font-size: 14px; line-height: 1.35; padding: 5px 8px 2px; height: 42px; }
@@ -458,35 +458,39 @@
         .captured { font-size: 14.5px; height: 14px; }
         .status-line { font-size: 12.5px; min-height: 13px; margin-top: 0; }
         .status-line .turn-dot { width: 11px; height: 11px; }
-        .layout { gap: 2px; }
+        .layout { gap: 0; }
         .panel {
           display: flex;
           flex-direction: column;
-          gap: 1px;
-          padding: 2px 5px;
+          gap: 0;
+          padding: 0 5px;
           /* パネルの高さはレイアウト側の配分で決まる（盤ゾーン59%の残り）。
-             パネル全体はスクロールさせない：中身は文字サイズを詰めて
-             この高さに収め、スクロールはスコアシート内部だけに許可する */
+             パネル全体はスクロールさせない：文字の行間・字間は詰めず、
+             収まりはセクション間の余白とボタン周りの余白で調整し、
+             スクロールはスコアシート内部だけに許可する
+             （build 2026-12-04-8 で -7 の文字詰めを解消） */
           overflow: hidden;
         }
-        .new-game-row { margin-top: 1px; padding-top: 2px; }
-        .panel .fine { font-size: 10px; line-height: 1.15; }
+        .new-game-row { margin-top: 0; padding-top: 0; }
+        .panel .fine { font-size: 10px; line-height: 1.45; }
         /* 難易度説明文・エンジン状態行は中身の高さにぴったり合わせる
            （build 2026-12-04-7 で固定高の予約を全廃）。行数差でパネルの
            中身の高さは変わるが、パネル自体の高さと盤の寸法はレイアウト
            構造（盤ゾーン56%の固定配分）で決まるため影響しない。
            状態行は「つよい」以外では JS 側で display:none にして畳む */
-        /* インライン指定の上下マージンもモバイルでは詰め、下パネル全体を短くする。
-           あわせて .fine の文字サイズはインライン指定（11px）より優先して
-           10px にし、パネルを配分の高さに収める（build 2026-12-04-7） */
-        .panel-main .btn-row { margin-top: 1px !important; }
-        .panel-main .fine { margin-top: 1px !important; margin-bottom: 0 !important; font-size: 10px !important; line-height: 1.15; }
-        .lecture-note { flex: 1 1 0%; font-size: 9.5px; line-height: 1.2; }
-        /* 下部パネルは2カラム：左（約62%）におすすめ／強さ／対局／音楽を
-           縦積みし、右（約38%）にスコアシートを置く */
+        /* インライン指定の上下マージンはモバイルでは最小限に詰める。
+           .fine の文字サイズはインライン指定（11px）より優先して 10px に
+           するが、行間は 1.45 を確保する（build 2026-12-04-8） */
+        .panel-main .btn-row { margin-top: 0 !important; }
+        .panel-main .fine { margin-top: 0 !important; margin-bottom: 0 !important; font-size: 10px !important; line-height: 1.45; }
+        .lecture-note { flex: 1 1 0%; font-size: 9.5px; line-height: 1.45; }
+        /* 下部パネルは2カラム：左（約66%）におすすめ／強さ／対局／音楽を
+           縦積みし、右（約34%）にスコアシートを置く。左を少し広げて
+           講座案内文の折り返し行数を減らし、行間を広げた分を吸収する
+           （build 2026-12-04-8） */
         .panel-columns {
           display: grid;
-          grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+          grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
           gap: 2px 6px;
           align-items: stretch;
           width: 100%;
@@ -495,7 +499,7 @@
           flex: 1 1 auto;
           min-height: 0;
         }
-        .panel-main { gap: 1px; min-width: 0; }
+        .panel-main { gap: 0; min-width: 0; }
         /* スコアシートは右カラムの囲いの中で完結させる。囲いの高さは
            左カラムの高さで決まり（グリッドのストレッチ）、棋譜リストは
            見出しの下に絶対配置して囲いの残り全体に広げる。絶対配置で
@@ -512,7 +516,7 @@
           max-height: none;
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;
-          line-height: 1.45;
+          line-height: 1.6;
           font-size: 13px;
           padding-right: 2px;
         }
@@ -520,16 +524,18 @@
         .scoresheet-section .moves td.num { width: 2em; padding-right: 4px; }
         /* h2 は詳細度を上げて指定する：素の .panel h2（後方で 14.5px）が
            詳細度勝ちしてモバイル指定が効かなかったため（実測で判明） */
-        .panel section h2 { font-size: 11px; line-height: 1.1; margin-bottom: 1px; }
-        .panel .hint-box { padding: 2px 5px; border-radius: 6px; }
-        /* hint 内の文字も詳細度を上げて詰める（素の .hint-box p 等が勝っていた） */
-        .panel .hint-box p, .panel .hint-reason, .panel .hint-tactic { font-size: 10.5px; line-height: 1.2; }
+        .panel section h2 { font-size: 10.5px; line-height: 1.3; margin-bottom: 0; }
+        .panel .hint-box { padding: 1px 5px; border-radius: 6px; }
+        /* hint 内の文字も詳細度を上げて指定する（素の .hint-box p 等が勝っていた）。
+           行間は読みやすい 1.45 を確保する（build 2026-12-04-8：-7 で詰めた
+           行間・字間を戻し、収まりは余白側の見直しで調整する） */
+        .panel .hint-box p, .panel .hint-reason, .panel .hint-tactic { font-size: 10.5px; line-height: 1.45; }
         .panel .hint-move { font-size: 13px; }
         .hint-tactic { margin-top: 2px; padding-top: 2px; }
         .hint-move { font-size: 13px; }
-        .panel .btn-row { gap: 3px; }
-        .panel button.btn, .panel select.btn { font-size: 11px; padding: 2px 5px; min-height: 19px; border-radius: 6px; }
-        .seg { border-radius: 6px; height: 19px; min-height: 19px; }
+        .panel .btn-row { gap: 0 2px; }
+        .panel button.btn, .panel select.btn { font-size: 10.5px; padding: 2px 4px; min-height: 18px; border-radius: 6px; }
+        .seg { border-radius: 6px; height: 18px; min-height: 18px; }
         .seg button { min-height: 0; height: 100%; font-size: 11px; padding: 2px 5px; line-height: 1.2; }
       }
       @media (max-width: 820px) and (max-height: 720px) {
@@ -686,12 +692,12 @@
       }
       .selected-piece-bar .sp-sq { font-size: 14.5px; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
       @media (max-width: 820px) {
-        .selected-piece-bar { min-height: 20px; padding: 2px 7px; gap: 6px; border-radius: 7px; }
+        .selected-piece-bar { min-height: 17px; padding: 1px 7px; gap: 6px; border-radius: 7px; }
         .selected-piece-bar .sp-label { font-size: 11px; }
         .selected-piece-bar .sp-name { font-size: 13.5px; }
         .selected-piece-bar .sp-name.placeholder { font-size: 11.5px; }
         .selected-piece-bar .sp-sq { font-size: 12px; }
-        .selected-piece-bar .sp-glyph { font-size: 16px; width: 20px; }
+        .selected-piece-bar .sp-glyph { font-size: 15px; width: 20px; }
       }
 
       /* ---------- overlays ---------- */
@@ -893,9 +899,9 @@
       .panel .seg button { font-size: 14.5px; padding: 6px 10px; line-height: 1.2; min-height: 0; height: 100%; }
       .panel button.btn, .panel select.btn { line-height: 1.2; height: 34px; }
       @media (max-width: 820px) {
-        .panel .seg { height: 19px; min-height: 19px; border-radius: 6px; }
+        .panel .seg { height: 18px; min-height: 18px; border-radius: 6px; }
         .panel .seg button { font-size: 11px; padding: 2px 5px; line-height: 1.2; }
-        .panel button.btn, .panel select.btn { font-size: 11px; padding: 2px 5px; min-height: 19px; height: 19px; line-height: 1.2; }
+        .panel button.btn, .panel select.btn { font-size: 10.5px; padding: 2px 4px; min-height: 18px; height: 18px; line-height: 1.2; }
       }
 
       /* ---------- 対局リプレイ（終局後のみ・盤内オーバーレイ） ----------
@@ -1106,7 +1112,7 @@
 
     </div>
 
-    <div class="build-tag" aria-hidden="true">build 2026-12-04-7</div>
+    <div class="build-tag" aria-hidden="true">build 2026-12-04-8</div>
 
     <div class="overlay" id="promo-overlay">
       <div class="dialog">
