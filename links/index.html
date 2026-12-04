@@ -83,6 +83,7 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 12px; line-height: 1; font-weight: bold;
   }
+  .winbtn-close .press { font-size: 19px; }
 
   /* ===== メニューバー ===== */
   .menubar {
@@ -114,11 +115,12 @@
   .prow { display: flex; align-items: center; gap: 14px; }
   .avatar {
     width: 92px; height: 92px; flex: none;
-    border-radius: 50%;
+    border-radius: 0;
     object-fit: cover;
     background: #fff;
-    border: 2px solid #ffffff;
-    box-shadow: 0 0 0 1px #808080;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow: inset 1px 1px #404040, inset -1px -1px #dfdfdf;
   }
   .stats { flex: 1; display: flex; justify-content: space-around; text-align: center; }
   .stats .num { font-size: 19px; display: block; }
@@ -180,6 +182,7 @@
     width: 100%;
     height: auto;
     margin: 0 auto 10px;
+    border-radius: 0;
   }
   .posts img:last-child { margin-bottom: 0; }
 
@@ -200,7 +203,7 @@
     <span class="winbtns">
       <span class="winbtn bevel"><span class="press">_</span></span>
       <span class="winbtn bevel"><span class="press">□</span></span>
-      <span class="winbtn bevel"><span class="press">×</span></span>
+      <span class="winbtn bevel winbtn-close"><span class="press">×</span></span>
     </span>
   </div>
 
