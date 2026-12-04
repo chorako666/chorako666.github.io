@@ -738,12 +738,14 @@
       /* タイトル「メフィスト先生のチェス講座」は単語の途中で割れないよう必ず1行に収める：
          nowrap に加え、フォントサイズと字間を絞ってアイコン横の幅に収める */
       .lesson-dialog h2 { font-size: clamp(18px, 4.6vw, 26px); margin: 0; line-height: 1.3; white-space: nowrap; letter-spacing: -.02em; }
-      .lesson-sub { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
+      .lesson-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--ink-soft); }
       /* サブタイトル側の下余白だけを詰める：.lesson-dialog p（詳細度 0,1,1）が
          .lesson-sub（0,1,0）に勝ち、margin-bottom:10px と line-height:1.75 を
          効かせていたため、詳細度を上げた規則で下方向の余白だけ本来の値に戻す。
-         サブタイトルの文字サイズ自体には触らない */
-      .lesson-dialog p.lesson-sub { margin-bottom: 0; line-height: 1.4; }
+         フォントサイズも同じ詳細度負けで 14.5px になっており、それが
+         「やさしい手ほどき」が途中で改行する原因だったため、ここで
+         小さめのサイズを確実に効かせ、必ず1行に収める（nowrap） */
+      .lesson-dialog p.lesson-sub { margin-bottom: 0; line-height: 1.4; font-size: 11.5px; white-space: nowrap; letter-spacing: -.02em; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       /* 注記：過去2回の font-size 変更（11px→9px）が実機で効かなかった原因は
          この詳細度負け。.lesson-dialog p（0,1,1）が .lesson-note（0,1,0）を
          常に上書きし、実際は 14.5px / line-height:1.75 / margin-bottom:10px で
@@ -808,6 +810,10 @@
         .lesson-head { gap: 10px; margin-right: 28px; }
         .lesson-head img { width: 64px; height: 64px; }
         .lesson-dialog h2 { font-size: clamp(16px, 5vw, 23px); letter-spacing: -.05em; }
+        /* サブタイトルは画面が狭いほど小さくし、アイコン横の残り幅
+           （画面幅 − 固定分150px）に全文（約26文字幅）が1行で収まる
+           サイズにする。上限は通常時の 11px */
+        .lesson-dialog p.lesson-sub { font-size: min(11px, calc((100vw - 150px) / 26)); letter-spacing: -.03em; }
       }
 
       /* ---------- 終局バナー：盤面の上部に大きく出す ----------
@@ -1096,7 +1102,7 @@
           <div>
             <h2 id="lesson-title">メフィスト先生のチェス講座</h2>
             <p class="lesson-sub">〜 王をチェックメイトするまでの、やさしい手ほどき 〜</p>
-            <p class="lesson-note">※教えるのは主人公っぽい子に限る</p>
+            <p class="lesson-note">※教える相手は主人公っぽい子だけ</p>
           </div>
         </div>
         <p>やあ。ルールもあやふやなまま俺に挑むなんて、<span style="white-space: nowrap;">なかなか良い度胸だねえ。</span>……まあ特別だよ、俺が手ほどきしてあげる。<br>ちゃちゃっと覚えて、対局に戻ろう。</p>
