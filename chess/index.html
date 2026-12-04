@@ -439,7 +439,7 @@
       /* 選択中の駒バーの下を2カラムに分けるラッパー（モバイル）。
          左カラム＝.panel-main（おすすめ／強さ／対局／音楽を縦積み）、
          右カラム＝スコアシート。デスクトップでは従来どおり縦積み1カラム */
-      .panel-columns { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+      .panel-columns { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1 1 auto; }
       .panel-main { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
       .scoresheet-section { width: 100%; }
       .scoresheet-section .moves table { table-layout: fixed; }
@@ -472,6 +472,19 @@
           overflow: hidden;
         }
         .new-game-row { margin-top: 0; padding-top: 0; }
+        /* セクション間の境界の余白（build 2026-12-04-9）：項目から次の項目へ
+           移る境界（おすすめ→強さ、Engine行→対局、新しい対局→音楽）にだけ
+           一律で少し間隔を空け、見出しが前の要素にくっつかず行として独立して
+           読めるようにする。セクション内部の余白・行間・配置（強さセクション
+           など中身のバランスが良い箇所）には触らない。本文の行間・フォント
+           サイズも -8 のまま変えない */
+        .panel-main section + section { margin-top: 4px; }
+        /* パネル最下部ライン：パネル下端の余白帯に重ね、BGMの行との
+           間には余白が残る位置に置く。詳細度を上げて指定する
+           （.panel .fine 等の後勝ちで 11.5px/1.45 に戻らないように） */
+        .panel .panel-foot { left: 5px; right: 5px; bottom: 2px; }
+        .panel .panel-foot .credit { font-size: 10px; line-height: 1; }
+        .panel .panel-foot .build-inline { font-size: 10px; }
         .panel .fine { font-size: 10px; line-height: 1.45; }
         /* 難易度説明文・エンジン状態行は中身の高さにぴったり合わせる
            （build 2026-12-04-7 で固定高の予約を全廃）。行数差でパネルの
@@ -653,6 +666,37 @@
       .moves .empty { color: var(--ink-soft); }
       .fine { font-size: 13.5px; color: var(--ink-soft); line-height: 1.45; margin: 0; }
       .fine a { color: inherit; text-decoration: underline; }
+
+      /* ---------- パネル最下部ライン（左：クレジット／右：ビルド番号） ----------
+         クレジットは音楽セクションの直下ではなく、ビルド番号と同じ
+         パネルの一番下のラインに置く（build 2026-12-04-9）。
+         旧ビルド番号（.build-tag）と同じくレイアウトの高さを消費しない
+         絶対配置でパネル下端に重ねる：パネル内の高さ配分（盤との比率・
+         セクション間の余白・つよい時のエンジン状態行の増減）に一切
+         影響させないため。重なる先はパネル下端の余白帯だけ */
+      .panel { position: relative; }
+      .panel-foot {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 8px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        pointer-events: none;
+      }
+      .panel-foot a { pointer-events: auto; }
+      .panel-foot .credit { margin: 0; font-size: 11.5px; white-space: nowrap; }
+      .panel-foot .build-inline {
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: .04em;
+        color: var(--ink-soft);
+        opacity: .9;
+        white-space: nowrap;
+      }
 
       /* ---------- 選択中の駒名バー（「おすすめの一手」のすぐ上） ---------- */
       .selected-piece-bar {
@@ -1097,8 +1141,6 @@
             </div>
           </section>
 
-          <p class="fine" style="margin-top:4px">【ゲーム作った人：<a href="https://x.com/chikyu_tabetai" target="_blank" rel="noopener noreferrer">ちょらこ</a>＋<a href="https://note.com/ai_kedama" target="_blank" rel="noopener noreferrer">けだま</a>】</p>
-
           </div>
 
           <section class="scoresheet-section">
@@ -1107,12 +1149,15 @@
           </section>
           </div>
 
+          <div class="panel-foot">
+            <p class="fine credit">【ゲーム作ったヒト：<a href="https://x.com/chikyu_tabetai" target="_blank" rel="noopener noreferrer">ちょらこ</a>＋<a href="https://note.com/ai_kedama" target="_blank" rel="noopener noreferrer">けだま</a>】</p>
+            <span class="build-inline">build 2026-12-04-9</span>
+          </div>
+
         </aside>
       </div>
 
     </div>
-
-    <div class="build-tag" aria-hidden="true">build 2026-12-04-8</div>
 
     <div class="overlay" id="promo-overlay">
       <div class="dialog">
