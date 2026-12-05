@@ -366,6 +366,106 @@
         line-height: 1.7;
       }
       .gl-error[hidden] { display: none; }
+      /* ---------- 2D盤（3Dが使えない時の自動切り替え先） ----------
+         3D初期化に失敗した時／対局中にWebGLコンテキストを失った時だけ
+         JSが表示する。通常時（3Dが正常な時）は hidden のままで、
+         ボタン・設定などの痕跡は一切出ない。盤エリア（.board3d）の
+         大きさ・位置は変えず、その内側に収まる正方形として描く */
+      .board2d {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        container-type: size;
+      }
+      .board2d[hidden] { display: none; }
+      .board2d-wrap {
+        position: relative;
+        height: 100%;
+        aspect-ratio: 1 / 1;
+        max-width: 100%;
+        background: #0a0a0a;
+        border: 3px solid var(--gold-line);
+        box-shadow: 0 10px 28px rgba(0,0,0,.55);
+      }
+      .board2d-grid {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+      }
+      .sq2d {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        line-height: 1;
+        overflow: hidden;
+      }
+      .sq2d.light { background: var(--sq-light); }
+      .sq2d.dark { background: var(--sq-dark); }
+      .sq2d .glyph {
+        font-size: clamp(18px, 6vw, 46px);
+        font-size: 9.2cqh;
+        line-height: 1;
+        pointer-events: none;
+      }
+      .sq2d .glyph.pw { color: #ffffff; -webkit-text-stroke: 1.2px #111111; text-shadow: 0 2px 3px rgba(0,0,0,.55); }
+      .sq2d .glyph.pb { color: #161616; -webkit-text-stroke: .8px #000000; text-shadow: 0 0 3px rgba(255,255,255,.7), 0 1px 0 rgba(255,255,255,.55); }
+      .sq2d .coord {
+        position: absolute;
+        font-size: clamp(8px, 1.6vw, 11px);
+        font-size: 2.1cqh;
+        font-weight: 700;
+        opacity: .75;
+        pointer-events: none;
+      }
+      .sq2d .coord.rank { top: 2px; left: 3px; }
+      .sq2d .coord.file { bottom: 2px; right: 3px; }
+      .sq2d.light .coord { color: #6b6250; }
+      .sq2d.dark .coord { color: #cfc39a; }
+      /* 最終手のマス */
+      .sq2d.last-from, .sq2d.last-to { box-shadow: inset 0 0 0 100px rgba(255, 176, 46, .38); }
+      /* チェック中のキング */
+      .sq2d.in-check { box-shadow: inset 0 0 0 100px rgba(255, 46, 77, .5); }
+      /* おすすめの手の出発／到着マス */
+      .sq2d.hint-from, .sq2d.hint-to { box-shadow: inset 0 0 0 100px rgba(58, 233, 255, .42); }
+      /* 合法手：空きマスは金色の丸、取れるマスは金色の輪 */
+      .sq2d.legal::after {
+        content: "";
+        position: absolute;
+        width: 30%; height: 30%;
+        border-radius: 50%;
+        background: rgba(255, 217, 59, .95);
+        box-shadow: 0 0 0 2px rgba(22, 11, 0, .85);
+        pointer-events: none;
+      }
+      .sq2d.legal-cap::after {
+        content: "";
+        position: absolute;
+        inset: 4%;
+        border-radius: 50%;
+        border: max(3px, .7cqh) solid rgba(255, 217, 59, .95);
+        box-shadow: inset 0 0 0 2px rgba(22, 11, 0, .6);
+        pointer-events: none;
+      }
+      /* 選択中のマス（最優先で金枠＋金色の面） */
+      .sq2d.selected { box-shadow: inset 0 0 0 100px rgba(255, 217, 59, .45), inset 0 0 0 max(3px, .8cqh) #ffd93b, inset 0 0 0 max(5px, 1.3cqh) rgba(22, 11, 0, .85); }
+      /* おすすめの矢印（SVGオーバーレイ） */
+      .board2d-arrow {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .board2d-arrow[hidden] { display: none; }
       /* オート中の実況：盤の右上に重ねる、明るめの黄色文字。
          明マスの上でも読めるよう濃い縁取り状の影を付け、タップは通す */
       .auto-narration {
@@ -1060,6 +1160,20 @@
           <div class="board-holder">
           <div class="board3d" id="board3d" aria-label="チェス盤（3D）">
             <div class="gl-error" id="gl-error" hidden>この端末では3D表示が使えなかった。</div>
+            <div class="board2d" id="board2d" hidden>
+              <div class="board2d-wrap">
+                <div class="board2d-grid" id="board2d-grid" aria-label="チェス盤（2D）"></div>
+                <svg class="board2d-arrow" id="board2d-arrow" viewBox="0 0 800 800" hidden aria-hidden="true">
+                  <defs>
+                    <marker id="b2d-arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+                      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3ae9ff" stroke="#03222e" stroke-width="1"></path>
+                    </marker>
+                  </defs>
+                  <line id="b2d-arrow-edge" x1="0" y1="0" x2="0" y2="0" stroke="#03222e" stroke-width="30" stroke-linecap="round" opacity="0.9"></line>
+                  <line id="b2d-arrow-line" x1="0" y1="0" x2="0" y2="0" stroke="#3ae9ff" stroke-width="19" stroke-linecap="round" marker-end="url(#b2d-arrowhead)"></line>
+                </svg>
+              </div>
+            </div>
             <div class="auto-narration" id="auto-narration" hidden></div>
             <div class="overlay" id="end-overlay">
               <div class="dialog">
@@ -1167,7 +1281,7 @@
 
           <div class="panel-foot">
             <p class="fine credit">【ゲーム作ったヒト：<a href="https://x.com/chikyu_tabetai" target="_blank" rel="noopener noreferrer">ちょらこ</a>＋<a href="https://note.com/ai_kedama" target="_blank" rel="noopener noreferrer">けだま</a>】</p>
-            <span class="build-inline">build 2026-12-04-10</span>
+            <span class="build-inline">build 2026-12-04-11</span>
           </div>
 
         </aside>
@@ -1905,6 +2019,10 @@
     var renderer3 = null, scene3 = null, camera3 = null, raycaster3 = null;
     var pieceLayer = null, capturedLayer = null, overlayLayer = null, trailLayer3 = null, sqMeshes3 = [];
     var pieceMats = null, GEO3 = {}, glOK = false;
+    /* 2D盤フォールバック：3Dが使えない時だけ true になり、2D盤を表示する。
+       対局の状態（state／gameHistory／sans 等）は3Dと共有するため、
+       切り替え時点の局面・手数・スコアシートはそのまま引き継がれる */
+    var use2D = false, board2dCells = [], board2dBuilt = false;
     var activeAnims = [];  /* {obj, from, to, start, dur, hop} */
     var trailAnim = null;  /* {start, dur, line, totalPts, dots:[{mesh, at}]} */
 
@@ -2214,6 +2332,7 @@
       return g;
     }
     function layoutPieces() {
+      if (use2D) { render2D(); return; }
       if (!glOK || !state) return;
       while (pieceLayer.children.length) pieceLayer.remove(pieceLayer.children[0]);
       for (var i = 0; i < 64; i++) {
@@ -2351,9 +2470,117 @@
       }
     }
 
+    /* ================= 2D盤（3Dが使えない時の保険） =================
+       盤面の状態は3Dと完全に共有し、入力も同じ onSquareTap に流す。
+       そのため選択・合法手・移動・昇格・おすすめ・リプレイ・
+       テイクバック等の盤面操作は3Dと同じ関数群でそのまま動く */
+    function buildBoard2D() {
+      if (board2dBuilt) return;
+      var grid = document.getElementById("board2d-grid");
+      if (!grid) return;
+      board2dBuilt = true;
+      board2dCells = [];
+      for (var i = 0; i < 64; i++) {
+        var cell = document.createElement("div");
+        cell.className = "sq2d " + (((fileOf(i) + rankOf(i)) % 2 === 0) ? "light" : "dark");
+        cell.setAttribute("data-sq", String(i));
+        cell.setAttribute("role", "button");
+        var glyph = document.createElement("span");
+        glyph.className = "glyph";
+        cell.appendChild(glyph);
+        if (fileOf(i) === 0) {
+          var rc = document.createElement("span");
+          rc.className = "coord rank";
+          rc.textContent = String(8 - rankOf(i));
+          cell.appendChild(rc);
+        }
+        if (rankOf(i) === 7) {
+          var fc = document.createElement("span");
+          fc.className = "coord file";
+          fc.textContent = "abcdefgh"[fileOf(i)];
+          cell.appendChild(fc);
+        }
+        grid.appendChild(cell);
+        board2dCells.push(cell);
+      }
+      grid.addEventListener("pointerdown", function (ev) {
+        var t = ev.target;
+        while (t && t !== grid && !(t.getAttribute && t.getAttribute("data-sq"))) t = t.parentNode;
+        if (!t || t === grid) return;
+        var sq = parseInt(t.getAttribute("data-sq"), 10);
+        if (sq >= 0) onSquareTap(sq);
+      });
+    }
+    function render2D() {
+      if (!use2D || !state) return;
+      buildBoard2D();
+      var last = gameHistory && gameHistory.length ? gameHistory[gameHistory.length - 1].move : null;
+      var checkSq = -1;
+      try { if (inCheck(state, state.turn)) checkSq = kingSq(state.board, state.turn); } catch (e) {}
+      var showHint = hintOn && hintMove && state.turn === "w" && !gameOver;
+      for (var i = 0; i < 64; i++) {
+        var cell = board2dCells[i];
+        if (!cell) continue;
+        var cls = "sq2d " + (((fileOf(i) + rankOf(i)) % 2 === 0) ? "light" : "dark");
+        if (last && i === last.from) cls += " last-from";
+        if (last && i === last.to) cls += " last-to";
+        if (i === checkSq) cls += " in-check";
+        if (showHint && i === hintMove.from) cls += " hint-from";
+        if (showHint && i === hintMove.to) cls += " hint-to";
+        if (typeof selected === "number" && selected >= 0 && legalCache) {
+          for (var li = 0; li < legalCache.length; li++) {
+            if (legalCache[li].to === i) cls += state.board[i] ? " legal-cap" : " legal";
+          }
+        }
+        if (i === selected) cls += " selected";
+        cell.className = cls;
+        var p = state.board[i];
+        var glyph = cell.querySelector(".glyph");
+        if (glyph) {
+          glyph.textContent = p ? GLYPH[p.t] : "";
+          glyph.className = "glyph " + (p ? (p.c === "w" ? "pw" : "pb") : "");
+        }
+        cell.setAttribute("aria-label", sqName(i) + (p ? " " + (p.c === "w" ? "白" : "黒") + "の" + PIECE_NAMES[p.t] : ""));
+      }
+      /* おすすめの矢印：出発マス中心→到着マス中心（少し手前で止める） */
+      var svg = document.getElementById("board2d-arrow");
+      if (svg) {
+        if (showHint) {
+          var fx = (fileOf(hintMove.from) + 0.5) * 100, fy = (rankOf(hintMove.from) + 0.5) * 100;
+          var tx = (fileOf(hintMove.to) + 0.5) * 100, ty = (rankOf(hintMove.to) + 0.5) * 100;
+          var dx = tx - fx, dy = ty - fy, len = Math.sqrt(dx * dx + dy * dy) || 1;
+          var ex = tx - (dx / len) * 34, ey = ty - (dy / len) * 34;
+          var l1 = document.getElementById("b2d-arrow-edge");
+          var l2 = document.getElementById("b2d-arrow-line");
+          if (l1) { l1.setAttribute("x1", fx); l1.setAttribute("y1", fy); l1.setAttribute("x2", ex); l1.setAttribute("y2", ey); }
+          if (l2) { l2.setAttribute("x1", fx); l2.setAttribute("y1", fy); l2.setAttribute("x2", ex); l2.setAttribute("y2", ey); }
+          /* SVG要素では hidden プロパティが属性に反映されないため属性で付け外す */
+          svg.removeAttribute("hidden");
+        } else svg.setAttribute("hidden", "");
+      }
+    }
+    /* 3Dが使えない／失われたら、行き止まり表示ではなく2D盤へ切り替える。
+       対局状態には一切触れないので、そのまま対局を続けられる */
+    function activate2D() {
+      if (use2D) return;
+      use2D = true;
+      glOK = false;
+      finishMoveAnim();
+      var glErrEl = document.getElementById("gl-error");
+      if (glErrEl) glErrEl.hidden = true;
+      if (renderer3 && renderer3.domElement && renderer3.domElement.parentNode) {
+        renderer3.domElement.parentNode.removeChild(renderer3.domElement);
+      }
+      var b2 = document.getElementById("board2d");
+      if (b2) b2.hidden = false;
+      if (boardEl) boardEl.setAttribute("aria-label", "チェス盤（2D）");
+      render();
+    }
+
     function initGL() {
       var container = boardEl;
       renderer3 = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      if (!renderer3.getContext || !renderer3.getContext()) throw new Error("WebGL context unavailable");
       renderer3.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer3.shadowMap.enabled = true;
       renderer3.shadowMap.type = THREE.PCFShadowMap;
@@ -2362,8 +2589,10 @@
       container.appendChild(renderer3.domElement);
       /* GPU 側の都合でコンテキストが失われても、復帰できる余地を残し、
          復帰直後は即座に描き直す（盤が消えたままにしない） */
-      renderer3.domElement.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); });
-      renderer3.domElement.addEventListener("webglcontextrestored", function () { glBoostUntil = performance.now() + 800; });
+      /* 対局中にWebGLコンテキストを失ったら、復帰を待たず2D盤へ
+         自動で切り替えて対局を続けられるようにする */
+      renderer3.domElement.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); activate2D(); });
+      renderer3.domElement.addEventListener("webglcontextrestored", function () { if (!use2D) glBoostUntil = performance.now() + 800; });
 
       scene3 = new THREE.Scene();
       try {
@@ -3054,6 +3283,7 @@
       boardEl.addEventListener("pointerdown", function () { glBoostUntil = performance.now() + 1200; });
       function tick(now) {
         requestAnimationFrame(tick);
+        if (use2D) return; /* 2D盤へ切り替え済みなら3D描画は止める */
         var nowMs = now || performance.now();
         var busy = activeAnims.length > 0 || !!trailAnim || nowMs < glBoostUntil;
         if (!busy && nowMs - glLastIdleRender < 240) return;
@@ -3072,9 +3302,8 @@
         layoutPieces();
         drawTrail(null);
       } catch (e) {
-        glOK = false;
-        var glErrEl = document.getElementById("gl-error");
-        if (glErrEl) { glErrEl.hidden = false; }
+        /* 3D初期化に失敗したら行き止まり表示ではなく2D盤へ切り替える */
+        activate2D();
       }
     }
     /* WebGL初期化はページの初回表示を妨げないよう、DOMContentLoaded の後に回す */
@@ -3195,6 +3424,7 @@
       setStatus();
       updateSelectedPieceBox();
       document.getElementById("undo").disabled = thinking || gameHistory.length === 0;
+      if (use2D) { render2D(); return; }
       if (!glOK) return;
       /* 3Dオーバーレイ（枠・ドット・矢印）を作り直す */
       clearLayer(overlayLayer);
