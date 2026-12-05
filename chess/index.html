@@ -472,12 +472,13 @@
           overflow: hidden;
         }
         .new-game-row { margin-top: 0; padding-top: 0; }
-        /* セクション間の境界の余白（build 2026-12-04-9）：項目から次の項目へ
-           移る境界（おすすめ→強さ、Engine行→対局、新しい対局→音楽）にだけ
-           一律で少し間隔を空け、見出しが前の要素にくっつかず行として独立して
-           読めるようにする。セクション内部の余白・行間・配置（強さセクション
-           など中身のバランスが良い箇所）には触らない。本文の行間・フォント
-           サイズも -8 のまま変えない */
+        /* セクション間の境界の余白（build 2026-12-04-9 で導入、-10 で全境界に統一）：
+           基準値は「おすすめ→強さ」の実測 4px。パネル内の全ての境界を
+           この 4px に統一する：セクション同士は section + section の
+           margin-top、「選択中の駒」バー→「おすすめ」見出しは
+           .panel-columns の margin-top で揃える（-9 ではここだけ 0px で
+           くっついていた）。セクション内部の余白・行間・配置には触らない。
+           本文の行間・フォントサイズも -8 のまま変えない */
         .panel-main section + section { margin-top: 4px; }
         /* パネル最下部ライン：パネル下端の余白帯に重ね、BGMの行との
            間には余白が残る位置に置く。詳細度を上げて指定する
@@ -507,6 +508,10 @@
           gap: 2px 6px;
           align-items: stretch;
           width: 100%;
+          /* 「選択中の駒」バー→最初の見出しの境界も基準の 4px に統一
+             （build 2026-12-04-10）。増えた 4px はバーの縦余白の
+             見直し（下記 .selected-piece-bar）で吸収する */
+          margin-top: 4px;
           /* パネルの残り高さいっぱいに広げ、余った高さは右カラムの
              スコアシート（内部スクロール）が受ける */
           flex: 1 1 auto;
@@ -687,7 +692,10 @@
         pointer-events: none;
       }
       .panel-foot a { pointer-events: auto; }
-      .panel-foot .credit { margin: 0; font-size: 11.5px; white-space: nowrap; }
+      /* クレジットはビルド番号（.build-inline）とフォントの太さ・濃さを
+         揃える（build 2026-12-04-10 の追加依頼）：サイズは各規則側で
+         両者とも同値（通常 11.5px／モバイル 10px）に指定済み */
+      .panel-foot .credit { margin: 0; font-size: 11.5px; white-space: nowrap; font-weight: 700; opacity: .9; }
       .panel-foot .build-inline {
         font-size: 11.5px;
         font-weight: 700;
@@ -736,9 +744,12 @@
       }
       .selected-piece-bar .sp-sq { font-size: 14.5px; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
       @media (max-width: 820px) {
-        .selected-piece-bar { min-height: 17px; padding: 1px 7px; gap: 6px; border-radius: 7px; }
+        /* バーの縦の余分を詰める（build 2026-12-04-10）：境界統一で
+           .panel-columns に足した margin-top 4px を、バーの上下パディングと
+           駒名の行ボックスの余分で吸収し、パネル全体の収まりを変えない */
+        .selected-piece-bar { min-height: 15px; padding: 0 7px; gap: 6px; border-radius: 7px; line-height: 1.2; }
         .selected-piece-bar .sp-label { font-size: 11px; }
-        .selected-piece-bar .sp-name { font-size: 13.5px; }
+        .selected-piece-bar .sp-name { font-size: 13.5px; line-height: 1.2; }
         .selected-piece-bar .sp-name.placeholder { font-size: 11.5px; }
         .selected-piece-bar .sp-sq { font-size: 12px; }
         .selected-piece-bar .sp-glyph { font-size: 15px; width: 20px; }
@@ -946,6 +957,11 @@
         .panel .seg { height: 18px; min-height: 18px; border-radius: 6px; }
         .panel .seg button { font-size: 11px; padding: 2px 5px; line-height: 1.2; }
         .panel button.btn, .panel select.btn { font-size: 10.5px; padding: 2px 4px; min-height: 18px; height: 18px; line-height: 1.2; }
+        /* 曲名セレクトの見切れ修正（build 2026-12-04-10）：18px 高では
+           行ボックス（実測 scrollHeight 19px）が収まらず曲名の下部が
+           切れていたため、セレクトだけ高さ・行間・パディングを広げて
+           テキスト全体が収まるようにする。フォントサイズは変えない */
+        .panel select.btn { height: 19px; min-height: 19px; padding: 1px 4px; line-height: 1.4; }
       }
 
       /* ---------- 対局リプレイ（終局後のみ・盤内オーバーレイ） ----------
@@ -1089,7 +1105,7 @@
           <section>
             <h2>おすすめの一手</h2>
             <div class="hint-box" id="hint-box">
-              <p id="hint-off-text">いまの局面で一番いい手を、盤の上に矢印で示すよ。</p>
+              <p id="hint-off-text">いまの局面で一番いい手を盤の上に矢印で示す</p>
               <div id="hint-on-content" hidden>
                 <div class="hint-move" id="hint-move"></div>
                 <div class="hint-reason" id="hint-reason"></div>
@@ -1151,7 +1167,7 @@
 
           <div class="panel-foot">
             <p class="fine credit">【ゲーム作ったヒト：<a href="https://x.com/chikyu_tabetai" target="_blank" rel="noopener noreferrer">ちょらこ</a>＋<a href="https://note.com/ai_kedama" target="_blank" rel="noopener noreferrer">けだま</a>】</p>
-            <span class="build-inline">build 2026-12-04-9</span>
+            <span class="build-inline">build 2026-12-04-10</span>
           </div>
 
         </aside>
@@ -5537,7 +5553,7 @@
       var descs = {
         1: "ゆるめのメフィスト。読みは浅めで、時々うっかり緩い手も指してしまう。勝ち方を覚えるにはちょうどいい相手。",
         2: "手堅いメフィスト。数手先まで読み、序盤は変化のある手も交えてくる。油断していると、いつの間にか形勢を取り返される。",
-        3: "本気のメフィスト。Stockfish（Skill Level 20＝最強設定）が何十手先まで読み切り、人間の上級者クラスを上回る。緩い手は混ぜない、本気だけだよ。"
+        3: "Stockfish最強設定が何十手先まで読み切り人間の上級者クラスを上回る。本気のメフィスト。"
       };
       var descEl = document.getElementById("difficulty-desc");
       if (descEl) descEl.textContent = descs[difficulty];
