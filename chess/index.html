@@ -1281,7 +1281,7 @@
 
           <div class="panel-foot">
             <p class="fine credit">【ゲーム作ったヒト：<a href="https://chorako666.github.io/links/" target="_blank" rel="noopener noreferrer">ちょらこ</a> ＋ <a href="https://kedama-sakaime.github.io/kedama-sites/" target="_blank" rel="noopener noreferrer">けだま</a> ＋ <a href="https://kedama-sakaime.github.io/kedama-sites/zipiemon/" target="_blank" rel="noopener noreferrer">じぴえもん</a>】</p>
-            <span class="build-inline">build 2026-12-10-3</span>
+            <span class="build-inline">build 2026-12-10-5</span>
           </div>
 
         </aside>
@@ -5157,7 +5157,8 @@
     };
     var surpriseUsed = false;
     function coordSq(txt) { return (8 - parseInt(txt.charAt(1), 10)) * 8 + (txt.charCodeAt(0) - 97); }
-    function pickMephistoMove(list) {
+    function pickMephistoMove(list, level) {
+      if (level == null) level = difficulty;
       var best = list[0];
       var moveNo = Math.floor(sans.length / 2) + 1; /* 黒の何手目か */
       var i, cands;
@@ -5187,11 +5188,11 @@
         cands = list.slice(2, 7).filter(function (e) { return e.score - best.score <= 110; });
         if (cands.length) { surpriseUsed = true; return cands[Math.floor(Math.random() * cands.length)]; }
       }
-      if (difficulty === 1 && list.length > 1 && Math.random() < 0.45) {
+      if (level === 1 && list.length > 1 && Math.random() < 0.45) {
         var pool1 = list.slice(0, Math.min(4, list.length));
         return pool1[Math.floor(Math.random() * pool1.length)];
       }
-      if (difficulty === 2 && list.length > 1 && Math.random() < 0.08) {
+      if (level === 2 && list.length > 1 && Math.random() < 0.08) {
         return list[Math.floor(Math.random() * Math.min(2, list.length))];
       }
       return best;
@@ -5210,7 +5211,8 @@
        送らない。Skill Level は最大の 20 に設定する（以前の 18 は
        Stockfish 自身が時々緩い手を混ぜる設定で、説明文の「人間の
        上級者クラスを上回る」と食い違っていたため廃止）。思考時間は
-       1手ごとに固定 5 秒（go movetime 5000）：以前は仮想時計
+       1手ごとに固定 8 秒（go movetime 8000、2026-12-10に5秒から
+       延長）：以前は仮想時計
        （持ち時間5分＋1手1秒）を wtime/binc で渡していたため、対局が
        長引くほど残り時間が枯れて読みが浅くなっていた。固定秒数なら
        何手目でも読みの深さが落ちない。ただし1手のハード上限は30秒
@@ -5251,11 +5253,20 @@
     if (gplLinkEl) gplLinkEl.href = SF_LICENSE_URL;
     var SF_WASM_URL = 'assets/stockfish-17.1-lite-single-' + '03e3232.wasm'; /* JS と同名・同じ assets フォルダに置かれる WASM */
     var SF_ATTEMPTS = 2; /* 起動候補の数：0＝実ファイル直接、1＝埋め込み（インライン） */
-    var SF_MOVETIME_MS = 5000; /* 「つよい」固定思考時間：1手ごとに5秒（手数に依らず一定） */
+    var SF_MOVETIME_MS = 8000; /* 「つよい」固定思考時間：1手ごとに8秒（手数に依らず一定） */
     var SF_HARD_LIMIT_MS = 30000; /* 1手のハード上限（30秒で stop） */
     var SF_READY_WAIT_MS = 60000; /* 起動候補1つごとの、起動完了（readyok）待ちの上限 */
     var sfWorker = null, sfReady = false, sfFailed = false, sfInitStarted = false, sfPending = null;
+    /* 難易度の世代：対局中に難易度を切り替えたら進める。思考中の手は
+       旧難易度の結果を捨てて新難易度で考え直す（「次のメフィストの
+       手から反映」を思考中の切り替えでも守るため。2026-12-10監査で
+       追加：以前は思考中に切り替えても進行中の探索／計算の結果が
+       そのまま着手されていた） */
+    var difficultyEpoch = 0;
     var sfAttempt = 0, sfStartupTimer = null;
+    /* 探索状況（info 行）の最新値。思考中であることと読みの進みを
+       エンジン状態行に添えて出すための保持で、着手判定には使わない */
+    var sfInfo = null, sfInfoShownAt = 0;
     /* エンジン状態の明示：いま誰（どのエンジン）が指しているかを
        難易度欄の下に常時表示する。黙って格下げしないための表示で、
        「つよい」選択中は Stockfish の起動状態まで出す */
@@ -5270,7 +5281,7 @@
       engineStatusEl.style.display = difficulty === 3 ? "" : "none";
       if (difficulty === 3) {
         if (sfFailed) engineStatusEl.textContent = "エンジン：Stockfish 起動失敗 ―「つよい」は使えません（内蔵エンジンへの格下げはしません）";
-        else if (sfReady) engineStatusEl.textContent = "エンジン：Stockfish（最強設定 Skill Level 20）";
+        else if (sfReady) engineStatusEl.textContent = "エンジン：Stockfish（最強設定 Skill Level 20）" + (sfInfo ? "　" + sfInfo : "");
         else engineStatusEl.textContent = "エンジン：Stockfish 起動中…（準備ができてから「つよい」で指します）";
       } else {
         /* やさしい／ふつうでは説明行を出さない（文言自体を空にし、
@@ -5325,8 +5336,25 @@
         refreshEngineStatus();
         /* 起動完了を待っている手があれば、ここから探索を始める */
         if (sfPending && !sfPending.searching && sfPending.startSearch) sfPending.startSearch();
+      } else if (line.indexOf("info ") === 0 && sfPending && sfPending.searching) {
+        /* 探索状況の表示：depth／score／nodes／nps だけ拾う。
+           info は毎秒何十行も来るため、画面更新は250ms間隔に間引く
+           （スマホで描画が重くならないため） */
+        var dm = /(?:^|\s)depth (\d+)/.exec(line);
+        if (!dm) return;
+        var sm = /score (cp|mate) (-?\d+)/.exec(line);
+        var nm = /(?:^|\s)nodes (\d+)/.exec(line);
+        var pm = /(?:^|\s)nps (\d+)/.exec(line);
+        var scoreTxt = "";
+        if (sm) scoreTxt = sm[1] === "mate" ? "詰み" + sm[2] : (parseInt(sm[2], 10) >= 0 ? "+" : "") + (parseInt(sm[2], 10) / 100).toFixed(2);
+        sfInfo = "深さ" + dm[1] + (scoreTxt ? "／評価" + scoreTxt : "") +
+          (nm ? "／" + Number(nm[1]).toLocaleString("ja-JP") + "局面" : "") +
+          (pm ? "／" + Number(pm[1]).toLocaleString("ja-JP") + "局面/秒" : "");
+        var now = Date.now();
+        if (now - sfInfoShownAt >= 250) { sfInfoShownAt = now; refreshEngineStatus(); }
       } else if (line.indexOf("bestmove") === 0 && sfPending && sfPending.searching) {
         var p = sfPending; sfPending = null;
+        refreshEngineStatus(); /* 最終の探索状況を残したまま表示を確定させる */
         p.done(line.split(/\s+/)[1]);
       }
     }
@@ -5406,7 +5434,7 @@
        エンジンで指し続ける事故が起きていたため。失敗扱いにするのは、
        起動候補をすべて試し尽くしても ready にならない場合と、
        stop を送っても bestmove が返らない場合だけ */
-    function sfTryMove(stStart, onMove, onFail) {
+    function sfTryMove(stStart, epoch, onMove, onFail) {
       sfInit();
       if (sfFailed || !sfWorker || sfPending) return false;
       var graceTimer = null, hardTimer = null, readyTimer = null;
@@ -5427,8 +5455,12 @@
          onFail を呼び、「つよい不可」を明示する */
       p.startSearch = function () {
         if (sfPending !== p || p.searching) return;
+        /* 起動待ちの間に難易度が切り替わっていたら、この探索は始めず
+           呼び出し側に考え直させる（onFail 経由で世代チェックが働く） */
+        if (epoch !== difficultyEpoch) { clearTimers(); sfPending = null; onFail(); return; }
         clearTimeout(readyTimer);
         p.searching = true;
+        sfInfo = null; sfInfoShownAt = 0; refreshEngineStatus();
         hardTimer = setTimeout(function () {
           if (sfPending === p) {
             try { sfWorker.postMessage("stop"); } catch (e) {}
@@ -5473,19 +5505,28 @@
       /* render() 内の setStatus() が上書きするので、不可表示は最後に置く */
       statusEl.textContent = "「つよい」は使えません（Stockfish起動失敗）";
     }
+    function retryAfterDifficultyChange(stStart) {
+      if (state === stStart && !gameOver && state.turn === "b") {
+        thinking = true;
+        setTimeout(kedamaMove, 50);
+      } else thinking = false;
+    }
     function kedamaMove(retry) {
       var stStart = state;
+      var epoch = difficultyEpoch, level = difficulty;
       /* 「つよい」ではメフィストの手は Stockfish が決める。オート
          対局でも同じ（オートで自前エンジンが指すのはキミ側＝白
          だけ）。以前はオート中を除外していたため、つよい＋オート
          ではメフィストも自前エンジン（深さ4）で指し、白オート
          （深さ3）と互角に渡り合ってしまう事故があった */
-      if (difficulty === 3) {
-        var accepted = sfTryMove(stStart, function (m) {
+      if (level === 3) {
+        var accepted = sfTryMove(stStart, epoch, function (m) {
           if (state !== stStart) return; /* 新しい対局が始まっていたら何もしない */
+          if (epoch !== difficultyEpoch) { retryAfterDifficultyChange(stStart); return; }
           thinking = false;
           applyMephistoMove(m);
         }, function () {
+          if (epoch !== difficultyEpoch) { retryAfterDifficultyChange(stStart); return; }
           showTsuyoiUnavailable(stStart);
         });
         if (accepted) return;
@@ -5501,22 +5542,23 @@
         }, 600);
         return;
       }
-      kedamaMoveLegacy(stStart);
+      kedamaMoveLegacy(stStart, epoch, level);
     }
-    function kedamaMoveLegacy(stStart) {
+    function kedamaMoveLegacy(stStart, epoch, level) {
       /* 「つよい」はここへ来ない（Stockfish 専用。使えない時は
          showTsuyoiUnavailable で明示し、内蔵エンジンへ格下げしない） */
-      if (difficulty === 3) { showTsuyoiUnavailable(stStart); return; }
-      var depth = difficulty === 2 ? 3 : 2;
+      if (level === 3) { showTsuyoiUnavailable(stStart); return; }
+      var depth = level === 2 ? 3 : 2;
       /* 考え中も BGM やアニメーションが止まらないよう、計算は時間分割の
          非同期で行う。計算の間 thinking は true のまま（入力は受け付けない） */
       scoredMovesAsync(state, depth, posKeys, function () {
-        return state === stStart && !gameOver;
+        return state === stStart && !gameOver && epoch === difficultyEpoch;
       }, function (list) {
         if (state !== stStart) return; /* 新しい対局が始まっていたら何もしない */
+        if (epoch !== difficultyEpoch) { retryAfterDifficultyChange(stStart); return; }
         thinking = false;
         if (!list || !list.length) { checkEnd(); render(); return; }
-        var chosen = pickMephistoMove(list);
+        var chosen = pickMephistoMove(list, level);
         applyMephistoMove(chosen.move);
       });
     }
@@ -5776,7 +5818,14 @@
     document.getElementById("difficulty").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-level]");
       if (!b) return;
-      difficulty = parseInt(b.dataset.level, 10);
+      var newLevel = parseInt(b.dataset.level, 10);
+      if (newLevel !== difficulty) {
+        difficulty = newLevel;
+        difficultyEpoch++;
+        /* Stockfish が思考中なら止める。返る bestmove は世代チェックで
+           捨てられ、新しい難易度で考え直す */
+        if (sfWorker && sfPending && sfPending.searching) { try { sfWorker.postMessage("stop"); } catch (e) {} }
+      }
       if (difficulty === 3) sfInit(); /* 「つよい」用エンジンを先読みしておく */
       this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
       var names = { 1: "やさしい", 2: "ふつう", 3: "つよい" };
