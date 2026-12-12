@@ -704,6 +704,13 @@
         border-top: 1px dashed var(--panel-edge);
       }
       .new-game-row .btn { flex: 1 1 auto; }
+      @media (max-width: 820px) {
+        /* 探索状況の表示でエンジン状態行が2行になった分（1行＝14.5px）は、
+           新しい対局行の上余白（margin 12px＋padding 10px）から差し引く。
+           対局・音楽ボタンの位置が探索表示の有無で動かず、パネル最下部
+           ライン（クレジット／ビルド番号）にも重ならないようにするため */
+        .panel.sf-search-info .new-game-row { margin-top: 1.5px; padding-top: 6px; }
+      }
       button.btn, select.btn {
         font-family: inherit;
         font-size: 14.5px;
@@ -1281,7 +1288,7 @@
 
           <div class="panel-foot">
             <p class="fine credit">【ゲーム作ったヒト：<a href="https://chorako666.github.io/links/" target="_blank" rel="noopener noreferrer">ちょらこ</a> ＋ <a href="https://kedama-sakaime.github.io/kedama-sites/" target="_blank" rel="noopener noreferrer">けだま</a> ＋ <a href="https://kedama-sakaime.github.io/kedama-sites/zipiemon/" target="_blank" rel="noopener noreferrer">じぴえもん</a>】</p>
-            <span class="build-inline">build 2026-12-10-5</span>
+            <span class="build-inline">build 2026-12-12-1</span>
           </div>
 
         </aside>
@@ -1932,22 +1939,22 @@
       return t;
     }
     var LINES = {
-      start: ["チェスならいつでも歓迎だよ。キミは白、先手ね。どう打つのか楽しみだ。", "お、盤を挟む相手がキミか。面白くなりそうだね。先手はキミだよ。", "一局やろうか。俺は黒ね。キミから打って？", "盤の前に座ると、ちょっとワクワクするね。さあ、キミからどうぞ。", "今日はどんな勝負になるかな。先手はキミだよ、遠慮なくね。"],
-      opening: ["序盤は静かだね。どこから崩していくか、考えどころだよ。", "まだどちらも本気を出してない感じだね。キミはどこから来るの？", "布石ってやつだね。俺はこういう静かな時間、嫌いじゃないよ。", "盤が少しずつ温まってきたね。そろそろ面白くなるかな。", "序盤の景色は穏やかだね。でも、油断は禁物だよ。"],
-      playerGood: ["へえ、いい手だね。ちょっとワクワクしてきた。", "お、そう来るか。キミ、なかなか面白いね。", "それは効くね。読んでたけど、やられるとやっぱり痛いな～。", "おっと、それは読めてなかったな。面白い、面白い。", "いいね、その手。キミ、指すたびに面白くなるね。", "鋭いね。俺の読みの外から来たよ、それ。"],
-      playerNormal: ["ふうん、そう来るか。", "なるほどね。じゃあ俺の番だね。", "次はどうするのかな？", "盤はまだ静かだね。", "そう来るか。じゃあ俺はこうするね。"],
-      playerCapture: ["あ、取られた。キミって容赦ないね。", "痛いな。まあ、まだまだこれからだね。", "取られちゃったか。面白い、取り返しにいこうかな。", "持っていかれちゃったか。", "それ取るんだ。キミ、攻めるときは思い切りがいいね。", "取られたね。盤の景色が少し変わったな。"],
-      kedamaCapture: ["もらうね。その駒、返さないよ？", "隙、あったね。いただき。", "ふふ、そういうこと。次は気をつけてね。", "これ、もらっていくね。盤から消えるよ。", "うん、そこは俺の利きの中。いただき。", "取らせてもらったよ。次の一手、慎重にね。"],
-      kedamaCheck: ["チェックだよ。さあ、どう逃げるのかな？", "チェック。キング、守れる？", "チェックだよ。逃げ場、ちゃんとあるかな？", "チェックだよ。キング、忙しくなるね。", "チェックがかかったよ。さあ、キミの応手を見せて？"],
-      playerCheck: ["チェックか。逃げ道はあるから大丈夫だよ。", "おっと、来たね。まあ慌てるほどでもないかな。", "チェック？ ふふ、まだ俺のキングは元気だよ。", "来たね。でも、この程度なら捌けるかな。", "チェックか。逃げ道は用意してあるんだよね、俺。"],
-      kedamaNormal: ["俺はこう置くね。さて、キミは？", "静かな手だけど、後で効いてくるかもね。", "ふうん、盤が少し動いたね。次はキミだよ。", "こういう一手一手が、後半で効くんだよね。", "俺の手、終わったよ。キミはどう来るかな？", "じわじわいくね。急ぐ勝負じゃないし。"],
-      longGame: ["長くなってきたね。こういう粘り合い、俺は好きだよ。", "まだ決まらないね。キミしぶといな～。褒めてるよ。", "長期戦か。集中力勝負だね。", "ここまで長引くとはね。いい勝負だよ、本当に。", "終わりが見えないね。でも、退屈じゃないのが不思議だな。"],
-      murmur: ["イルマくん、元気かな。……なんでもない、続けて。", "イルマくんに会いたいな〜。……こっちの話だよ。キミの番だね", "イルマくんなら、ここで何て言うかな。アハハ、なんでもないよ。", "あの子の笑顔、いつも頭をよぎるんだよね。……さ、続けようか。", "イルマくん、今ごろ何してるのかな～", "イルマくんなら、この局面をどうするかな。……あの子はいつも俺の予想を超えてくるからね。", "主人公っぽい子って、見てるだけで退屈しないんだよ。……さ、続きいこうか。", "イルマくんとも盤を挟んでみたいな～。あの子、どんな手を打つんだろう。考えるだけで楽しいや。", "あの子に5.5って付けたの、我ながらいいセンスだったと思うんだよね。", "イルマくん、今頃ご飯食べてるかな。あの子、よく食べるんだよね。", "イルマくん、俺の顔見るとほっとした顔する時があるんだよね。あれ、とっても嬉しいんだ。内緒だよ。", "イルマくんの寝顔、前に見たけどさ。無防備すぎて心配になるよ。……ま、俺が見てるからいいんだけどね。", "イルマくんの周りっていつも賑やかでいいよね。俺も混ざりたいくらいだよ。"],
-      hint: ["迷ってる？ おすすめ、出しておいたよ。使うかどうかはキミ次第だね。", "ヒントは盤の上ね。本当に打つかはキミが決めていいよ。", "おすすめ、出てるよ。盤の青い矢印、見てみて。"],
-      undo: ["テイクバック？ いいよ、戻そうか。次はどう打つのかな。", "巻き戻したね。ゆっくり考えて大丈夫だよ。", "戻したよ。さっきの手は、なかったことにしようか。"],
-      win: ["俺の勝ちだね。チェックメイトの瞬間、ちょっとゾクッとしたよ。もう一局どう？", "チェックメイトしちゃった。キミの攻め、途中まで面白かったな。次はどうなるかな。", "チェックメイトだね。昔の戦場なら、首が飛んでるところだよ。……なんてね、もう一局どう？", "決着だね。最後まで読ませてもらったよ、キミの手。もう一局いく？"],
-      lose: ["参った、チェックメイトされた。気持ちいい負けだね。", "完敗だね。あはは、もう一局やろう？ 次は勝つかも。", "チェックメイトされたか。キミの攻め、見事だったよ。", "負けたね。……いや、清々しいな。もう一局どう。"],
-      draw: ["ドローか。静かでいい一局だったね。", "決着つかず、か。次は決まるといいね。", "ドローだね。静かに終わるのも、悪くないな。"]
+      start: ["チェスならいつでも歓迎だよ。キミは白、先手ね。どう打つのか楽しみだ。", "お、相手はキミか。面白くなりそうだね。先手はキミだよ。", "一局やろうか。俺は黒ね。キミから打って？", "さあ、始めようか。キミからどうぞ。遠慮はいらないよ。", "今日はどんな勝負になるかな。先手はキミだよ。"],
+      opening: ["序盤は静かだね。どこから崩していくか、考えどころだよ。", "まだどちらも本気を出してない感じだね。キミはどこから来るの？", "布石ってやつだね。俺はこういう静かな時間、嫌いじゃないよ。", "そろそろ面白くなるかな。キミの欲が見えてくる頃だ。", "穏やかな出だしだね。でも、油断は禁物だよ。"],
+      playerGood: ["へえ、いい手だね。ちょっとワクワクしてきた。", "お、そう来るか。キミ、なかなか面白いね。", "それは効くね。読んでたけど、やられるとやっぱり痛いな～。", "おっと、それは予想外。いいね、そういうの。", "いいね、その手。キミ、指すたびに面白くなるね。", "鋭いね。俺の読みの外から来たよ、それ。"],
+      playerNormal: ["ふうん、そう来るか。", "なるほどね。じゃあ俺の番だね。", "次はどうするのかな？", "まだ静かだね。何を狙ってるのかな。", "そう来るか。じゃあ俺はこうするね。"],
+      playerCapture: ["あ、取られた。キミって容赦ないね。", "痛いな。まあ、まだまだこれからだね。", "取られちゃったか。面白い、取り返しにいこうかな。", "持っていかれちゃったか。", "それ取るんだ。キミ、攻めるときは思い切りがいいね。", "取られたね。欲張りだなあ、キミは。"],
+      kedamaCapture: ["もらうね。その駒、返さないよ？", "隙、あったね。いただき。", "あはは、そういうこと。次は気をつけてね。", "これ、もらっていくね。", "うん、そこは俺の利きの中。いただき。", "取らせてもらったよ。次の一手、慎重にね。"],
+      kedamaCheck: ["チェックだよ。さあ、どう逃げるのかな？", "チェック。キング、守れる？", "チェックだよ。逃げ場、ちゃんとあるかな？", "チェックだよ。キング、忙しくなるね。", "チェックだよ。さあ、キミならどうする？"],
+      playerCheck: ["チェックか。逃げ道はあるから大丈夫だよ。", "おっと、来たね。まあ慌てるほどでもないかな。", "チェック？ まだ俺のキングは動けるよ。", "来たね。でも、この程度なら捌けるかな。", "チェックか。逃げ道は用意してあるんだよね、俺。"],
+      kedamaNormal: ["俺はこう置くね。さて、キミは？", "静かな手だけど、後で効いてくるかもね。", "うん、こんな所かな。次はキミだよ。", "こういう一手一手が、後半で効くんだよね。", "俺の手、終わったよ。キミはどう来るかな？", "じわじわいくね。急ぐ勝負じゃないし。"],
+      longGame: ["長くなってきたね。こういう粘り合い、俺は好きだよ。", "まだ決まらないね。キミしぶといな～。褒めてるよ。", "長期戦か。集中力勝負だね。", "ここまで長引くとはね。いい勝負だよ、本当に。", "終わりが見えないね。でも、退屈じゃないのが不思議だな。", "諦めないね、キミは。そういうの、嫌いじゃないよ。"],
+      murmur: ["イルマくん、元気かな。……なんでもない、続けて。", "イルマくんに会いたいな〜。……こっちの話だよ。キミの番だね", "イルマくんなら、ここで何て言うかな。アハハ、なんでもないよ。", "あの子の笑顔、いつも頭をよぎるんだよね。……さ、続けようか。", "イルマくん、今ごろ何してるのかな～", "イルマくんなら、この局面をどうするかな。……あの子はいつも俺の予想を超えてくるからね。", "主人公っぽい子って、見てるだけで退屈しないんだよ。……さ、続きいこうか。", "イルマくんとも盤を挟んでみたいな～。あの子、どんな手を打つんだろう。考えるだけで楽しいや。", "あの子に5.5って付けたの、我ながらいいセンスだったと思うんだよね。", "イルマくん、今頃ご飯食べてるかな。あの子、よく食べるんだよね。", "イルマくん、俺の顔見るとほっとした顔する時があるんだよね。あれ、とっても嬉しいんだ。内緒だよ。", "イルマくんの寝顔、前に見たけどさ。無防備すぎて心配になるよ。……ま、俺が見てるからいいんだけどね。", "イルマくんの周りっていつも賑やかでいいよね。俺も混ざりたいくらいだよ。", "あの言葉、まだ耳に残ってるんだよね。……なんでもない、続けて。", "イルマくんは諦めないんだよ、何一つね。", "予想外って、いいよね。あの子はいつもそうなんだ。……さ、キミの番。", "あの子が魔王になる未来、楽しみで仕方ないんだ。"],
+      hint: ["迷ってる？ おすすめ、出しておいたよ。使うかどうかはキミ次第だね。", "おすすめは出しておいたよ。本当に打つかはキミが決めていいよ。", "おすすめ、出てるよ。青い矢印、見てみて。", "安心して、俺は君の味方だから。……この一局の間だけね。"],
+      undo: ["テイクバック？ いいよ、戻そうか。次はどう打つのかな。", "巻き戻したね。ゆっくり考えて大丈夫だよ。", "戻したよ。さっきの手は、なかったことにしようか。", "いいよいいよ、俺も意地悪だったね。戻そうか。"],
+      win: ["俺の勝ちだね。チェックメイトの瞬間、ちょっとゾクッとしたよ。もう一局どう？", "チェックメイトしちゃった。キミの攻め、途中まで面白かったな。次はどうなるかな。", "チェックメイトだね。昔の戦場なら、首が飛んでるところだよ。……なんてね、もう一局どう？", "決着だね。最後まで読ませてもらったよ、キミの手。もう一局いく？", "あはは、決着だね。キミの欲、最後まで見せてもらったよ。"],
+      lose: ["参った、チェックメイトされた。気持ちいい負けだね。", "完敗だね。あはは、もう一局やろう？ 次は勝つかも。", "チェックメイトされたか。キミの攻め、見事だったよ。", "負けたね。……いや、清々しいな。もう一局どう。", "予想外の負け方だね。……いいよ、そういうの。もう一局。"],
+      draw: ["ドローか。静かでいい一局だったね。", "決着つかず、か。次は決まるといいね。", "ドローだね。静かに終わるのも、悪くないな。", "どちらも譲らなかったね。いい勝負だったよ。"]
     };
 
     /* ================= UI ================= */
@@ -2006,6 +2013,16 @@
     var hintReasonEl = document.getElementById("hint-reason");
 
     var state, gameHistory, sans, selected, legalCache, hintOn, hintMove, gameOver, thinking, difficulty, pendingPromo, posKeys, namedSq;
+    /* 難易度の「世代」：切り替えるたびに進める。思考を始めた時点の世代を
+       控えておき、結果が返った時に世代が進んでいたら、その手は旧難易度で
+       考えたものとして捨て、新難易度で考え直す（思考中の切り替えを
+       進行中の手にも反映するため） */
+    var difficultyGen = 0;
+    /* kedamaMove の思考チェーンが実際に始まっているか。thinking が
+       true でも開始タイマー待ち（駒アニメーションやオートの間）の
+       間はまだ始まっておらず、そのタイマーは発火時点の難易度を
+       読むため、切り替え時の考え直し手配は不要（間の長さも保たれる） */
+    var kedamaMoveActive = false;
     var autoOn = false, autoTimer = null;
     var replayCtl = null; /* リプレイ中だけ非null：{savedState, savedHistory, savedSans, savedPosKeys, ply, total, playing, speedIdx, timer} */
     var animTimer = null, animating = false, animDuration = 380;
@@ -5157,8 +5174,9 @@
     };
     var surpriseUsed = false;
     function coordSq(txt) { return (8 - parseInt(txt.charAt(1), 10)) * 8 + (txt.charCodeAt(0) - 97); }
+    /* level は思考を始めた時点の難易度。探索の深さと同じ難易度で
+       緩さ判定も行うため、完了時点の difficulty は読まない */
     function pickMephistoMove(list, level) {
-      if (level == null) level = difficulty;
       var best = list[0];
       var moveNo = Math.floor(sans.length / 2) + 1; /* 黒の何手目か */
       var i, cands;
@@ -5211,13 +5229,14 @@
        送らない。Skill Level は最大の 20 に設定する（以前の 18 は
        Stockfish 自身が時々緩い手を混ぜる設定で、説明文の「人間の
        上級者クラスを上回る」と食い違っていたため廃止）。思考時間は
-       1手ごとに固定 8 秒（go movetime 8000、2026-12-10に5秒から
-       延長）：以前は仮想時計
+       1手ごとに固定 8 秒（go movetime 8000）：以前は仮想時計
        （持ち時間5分＋1手1秒）を wtime/binc で渡していたため、対局が
        長引くほど残り時間が枯れて読みが浅くなっていた。固定秒数なら
        何手目でも読みの深さが落ちない。ただし1手のハード上限は30秒
        とし、超えたら stop を送ってその時点の最善手で指す。エンジンは
-       Worker 内で動くため BGM や画面操作は止まらない。
+       Worker 内で動くため BGM や画面操作は止まらない。探索中は info 行の
+       depth／score／nodes／nps をエンジン状態行に添えて表示し、画面更新は
+       スマホの負荷対策として250ms間隔に間引く。
        フォールバック方針（2026-12-04 変更）：「つよい」で Stockfish が
        使えない時は、弱い内蔵エンジンへ黙って格下げしない。エンジン
        状態を画面（#engine-status）に明示し、起動失敗時は「つよいは
@@ -5256,21 +5275,15 @@
     var SF_MOVETIME_MS = 8000; /* 「つよい」固定思考時間：1手ごとに8秒（手数に依らず一定） */
     var SF_HARD_LIMIT_MS = 30000; /* 1手のハード上限（30秒で stop） */
     var SF_READY_WAIT_MS = 60000; /* 起動候補1つごとの、起動完了（readyok）待ちの上限 */
+    var SF_INFO_REFRESH_MS = 250; /* 探索状況の画面更新間隔（スマホ負荷対策の間引き） */
     var sfWorker = null, sfReady = false, sfFailed = false, sfInitStarted = false, sfPending = null;
-    /* 難易度の世代：対局中に難易度を切り替えたら進める。思考中の手は
-       旧難易度の結果を捨てて新難易度で考え直す（「次のメフィストの
-       手から反映」を思考中の切り替えでも守るため。2026-12-10監査で
-       追加：以前は思考中に切り替えても進行中の探索／計算の結果が
-       そのまま着手されていた） */
-    var difficultyEpoch = 0;
     var sfAttempt = 0, sfStartupTimer = null;
-    /* 探索状況（info 行）の最新値。思考中であることと読みの進みを
-       エンジン状態行に添えて出すための保持で、着手判定には使わない */
-    var sfInfo = null, sfInfoShownAt = 0;
+    var sfSearchText = "", sfSearchShownAt = 0, sfSearchTimer = null; /* info 行から作る探索状況の表示文と、その間引き状態 */
     /* エンジン状態の明示：いま誰（どのエンジン）が指しているかを
        難易度欄の下に常時表示する。黙って格下げしないための表示で、
        「つよい」選択中は Stockfish の起動状態まで出す */
     var engineStatusEl = document.getElementById("engine-status");
+    var enginePanelEl = engineStatusEl && engineStatusEl.closest ? engineStatusEl.closest(".panel") : null;
     function refreshEngineStatus() {
       if (!engineStatusEl) return;
       /* エンジン状態の説明行は「つよい」の時だけ出す（やさしい／ふつうでは
@@ -5279,15 +5292,82 @@
          残さない。盤の寸法はレイアウト構造の固定配分で決まるため、
          この行の出し入れでは変わらない（build 2026-12-04-7） */
       engineStatusEl.style.display = difficulty === 3 ? "" : "none";
+      /* 探索状況は250msごとに書き換わるため、その間は読み上げ対象から
+         外す（role="status" のままだと数値の更新が読み上げられ続ける）。
+         状態そのものの変化（起動完了・失敗）は従来どおり読み上げる */
+      engineStatusEl.setAttribute("aria-live", sfReady && !sfFailed && sfSearchText ? "off" : "polite");
       if (difficulty === 3) {
         if (sfFailed) engineStatusEl.textContent = "エンジン：Stockfish 起動失敗 ―「つよい」は使えません（内蔵エンジンへの格下げはしません）";
-        else if (sfReady) engineStatusEl.textContent = "エンジン：Stockfish（最強設定 Skill Level 20）" + (sfInfo ? "　" + sfInfo : "");
+        else if (sfReady) engineStatusEl.textContent = "エンジン：Stockfish（最強設定 Skill Level 20）" + (sfSearchText ? " " + sfSearchText : "");
         else engineStatusEl.textContent = "エンジン：Stockfish 起動中…（準備ができてから「つよい」で指します）";
       } else {
         /* やさしい／ふつうでは説明行を出さない（文言自体を空にし、
            display:none で畳む）。盤の寸法はレイアウト構造の固定配分で
            決まるため、難易度を切り替えてもパネルと盤の寸法は変わらない */
         engineStatusEl.textContent = "";
+      }
+      /* 探索状況で状態行が2行以上になった時だけ、増えた行ぶんの余白
+         差し引き（.sf-search-info）を効かせる */
+      if (enginePanelEl) {
+        enginePanelEl.classList.toggle("sf-search-info",
+          difficulty === 3 && !!sfSearchText && engineStatusEl.offsetHeight > 20);
+      }
+    }
+    function sfFormatCount(n) {
+      return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    /* 探索状況の表示を消す。探索中の対局を畳んだ時（新しい対局など）は、
+       打ち切った探索の info が後から届いても表示へ戻さない */
+    function sfClearSearchInfo() {
+      sfSearchText = "";
+      sfSearchShownAt = 0;
+      if (sfSearchTimer) { clearTimeout(sfSearchTimer); sfSearchTimer = null; }
+      if (sfPending) sfPending.ignoreSearchInfo = true;
+    }
+    /* Stockfish の info 行から depth／score（cp・mate）／nodes／nps を拾い、
+       「深さ24／評価+0.16／1,198,772局面／149,846局面/秒」の形にして
+       エンジン状態行へ添える。info 行は高頻度に届くため、画面への反映は
+       SF_INFO_REFRESH_MS（250ms）間隔に間引く（最新の文だけを保持し、
+       間引き中に届いた分は次の反映でまとめて出す。bestmove の直前に
+       届いた最終 info も、予約済みの反映で表示される） */
+    function sfNoteSearchInfo(line) {
+      if (!sfPending || !sfPending.searching || sfPending.ignoreSearchInfo) return;
+      var parts = line.split(/\s+/), i;
+      var depth = null, scoreType = null, scoreValue = null, nodes = null, nps = null, multipv = null;
+      for (i = 1; i < parts.length - 1; i++) {
+        if (parts[i] === "depth") depth = parseInt(parts[i + 1], 10);
+        else if (parts[i] === "score" && (parts[i + 1] === "cp" || parts[i + 1] === "mate")) {
+          scoreType = parts[i + 1];
+          scoreValue = parseInt(parts[i + 2], 10);
+        }
+        else if (parts[i] === "nodes") nodes = parseInt(parts[i + 1], 10);
+        else if (parts[i] === "nps") nps = parseInt(parts[i + 1], 10);
+        else if (parts[i] === "multipv") multipv = parseInt(parts[i + 1], 10);
+      }
+      if (depth === null || isNaN(depth)) return;
+      if (multipv !== null && multipv > 1) return; /* 本線（multipv 1）だけを表示する */
+      if (!scoreType && nodes === null) return; /* currmove だけの行で上書きしない */
+      var segs = ["深さ" + depth];
+      if (scoreType === "cp" && !isNaN(scoreValue)) {
+        segs.push("評価" + (scoreValue >= 0 ? "+" : "-") + (Math.abs(scoreValue) / 100).toFixed(2));
+      } else if (scoreType === "mate" && !isNaN(scoreValue)) {
+        segs.push("評価" + (scoreValue > 0 ? "+M" + scoreValue : scoreValue < 0 ? "-M" + Math.abs(scoreValue) : "M0"));
+      }
+      if (nodes !== null && !isNaN(nodes)) segs.push(sfFormatCount(nodes) + "局面");
+      if (nps !== null && !isNaN(nps)) segs.push(sfFormatCount(nps) + "局面/秒");
+      var text = segs.join("／");
+      if (text === sfSearchText) return;
+      sfSearchText = text;
+      var now = Date.now(), wait = SF_INFO_REFRESH_MS - (now - sfSearchShownAt);
+      if (wait <= 0) {
+        sfSearchShownAt = now;
+        refreshEngineStatus();
+      } else if (!sfSearchTimer) {
+        sfSearchTimer = setTimeout(function () {
+          sfSearchTimer = null;
+          sfSearchShownAt = Date.now();
+          refreshEngineStatus();
+        }, wait);
       }
     }
     function stateToFEN(st) {
@@ -5320,6 +5400,7 @@
     function sfFail() {
       clearTimeout(sfStartupTimer);
       sfFailed = true;
+      sfClearSearchInfo();
       refreshEngineStatus();
       if (sfPending) { var p = sfPending; sfPending = null; p.fail(); }
       if (sfWorker) { try { sfWorker.terminate(); } catch (e) {} sfWorker = null; }
@@ -5336,25 +5417,10 @@
         refreshEngineStatus();
         /* 起動完了を待っている手があれば、ここから探索を始める */
         if (sfPending && !sfPending.searching && sfPending.startSearch) sfPending.startSearch();
-      } else if (line.indexOf("info ") === 0 && sfPending && sfPending.searching) {
-        /* 探索状況の表示：depth／score／nodes／nps だけ拾う。
-           info は毎秒何十行も来るため、画面更新は250ms間隔に間引く
-           （スマホで描画が重くならないため） */
-        var dm = /(?:^|\s)depth (\d+)/.exec(line);
-        if (!dm) return;
-        var sm = /score (cp|mate) (-?\d+)/.exec(line);
-        var nm = /(?:^|\s)nodes (\d+)/.exec(line);
-        var pm = /(?:^|\s)nps (\d+)/.exec(line);
-        var scoreTxt = "";
-        if (sm) scoreTxt = sm[1] === "mate" ? "詰み" + sm[2] : (parseInt(sm[2], 10) >= 0 ? "+" : "") + (parseInt(sm[2], 10) / 100).toFixed(2);
-        sfInfo = "深さ" + dm[1] + (scoreTxt ? "／評価" + scoreTxt : "") +
-          (nm ? "／" + Number(nm[1]).toLocaleString("ja-JP") + "局面" : "") +
-          (pm ? "／" + Number(pm[1]).toLocaleString("ja-JP") + "局面/秒" : "");
-        var now = Date.now();
-        if (now - sfInfoShownAt >= 250) { sfInfoShownAt = now; refreshEngineStatus(); }
+      } else if (line.indexOf("info ") === 0) {
+        sfNoteSearchInfo(line);
       } else if (line.indexOf("bestmove") === 0 && sfPending && sfPending.searching) {
         var p = sfPending; sfPending = null;
-        refreshEngineStatus(); /* 最終の探索状況を残したまま表示を確定させる */
         p.done(line.split(/\s+/)[1]);
       }
     }
@@ -5434,7 +5500,7 @@
        エンジンで指し続ける事故が起きていたため。失敗扱いにするのは、
        起動候補をすべて試し尽くしても ready にならない場合と、
        stop を送っても bestmove が返らない場合だけ */
-    function sfTryMove(stStart, epoch, onMove, onFail) {
+    function sfTryMove(stStart, gen, onMove, onFail) {
       sfInit();
       if (sfFailed || !sfWorker || sfPending) return false;
       var graceTimer = null, hardTimer = null, readyTimer = null;
@@ -5442,7 +5508,7 @@
         clearTimeout(hardTimer); clearTimeout(readyTimer);
         if (graceTimer) clearTimeout(graceTimer);
       }
-      var p = { stStart: stStart, searching: false,
+      var p = { stStart: stStart, gen: gen, searching: false,
         done: function (uci) {
           clearTimers();
           var m = uciToMove(stStart, uci);
@@ -5455,12 +5521,16 @@
          onFail を呼び、「つよい不可」を明示する */
       p.startSearch = function () {
         if (sfPending !== p || p.searching) return;
-        /* 起動待ちの間に難易度が切り替わっていたら、この探索は始めず
-           呼び出し側に考え直させる（onFail 経由で世代チェックが働く） */
-        if (epoch !== difficultyEpoch) { clearTimers(); sfPending = null; onFail(); return; }
+        /* 起動完了を待つ間に難易度が切り替わっていたら、この探索は
+           旧世代のものなので始めない（考え直しは難易度ハンドラ側が
+           既に手配している。onFail は世代チェックで捨てられる） */
+        if (p.gen !== difficultyGen) { clearTimers(); sfPending = null; onFail(); return; }
         clearTimeout(readyTimer);
         p.searching = true;
-        sfInfo = null; sfInfoShownAt = 0; refreshEngineStatus();
+        /* 前の探索の表示は最初の info が届くまで残し、届いたら間引かず
+           すぐ差し替える（予約済みの反映は取り消す） */
+        if (sfSearchTimer) { clearTimeout(sfSearchTimer); sfSearchTimer = null; }
+        sfSearchShownAt = 0;
         hardTimer = setTimeout(function () {
           if (sfPending === p) {
             try { sfWorker.postMessage("stop"); } catch (e) {}
@@ -5498,6 +5568,7 @@
        その手から対局を再開する */
     function showTsuyoiUnavailable(stStart) {
       if (state !== stStart || gameOver) return;
+      kedamaMoveActive = false;
       thinking = false;
       refreshEngineStatus();
       say("ごめん、「つよい」用の Stockfish が起動できなかった。弱いエンジンで代わりはしないよ。「ふつう」以下に切り替えて続けてね。");
@@ -5505,59 +5576,68 @@
       /* render() 内の setStatus() が上書きするので、不可表示は最後に置く */
       statusEl.textContent = "「つよい」は使えません（Stockfish起動失敗）";
     }
-    function retryAfterDifficultyChange(stStart) {
-      if (state === stStart && !gameOver && state.turn === "b") {
-        thinking = true;
-        setTimeout(kedamaMove, 50);
-      } else thinking = false;
-    }
     function kedamaMove(retry) {
+      if (!state || state.turn !== "b" || gameOver) return; /* 黒番でなければ指さない（古いタイマーの空発火対策） */
+      kedamaMoveActive = true;
       var stStart = state;
-      var epoch = difficultyEpoch, level = difficulty;
+      /* 思考を始めた時点の難易度と世代を控える。途中で難易度が
+         切り替わったら世代が進み、旧世代の結果は下の各コールバックで
+         捨てられる（考え直しは難易度ハンドラが手配するので、捨てる
+         側では thinking を下ろさない） */
+      var gen = difficultyGen, level = difficulty, keyStart = posKey(state);
       /* 「つよい」ではメフィストの手は Stockfish が決める。オート
          対局でも同じ（オートで自前エンジンが指すのはキミ側＝白
          だけ）。以前はオート中を除外していたため、つよい＋オート
          ではメフィストも自前エンジン（深さ4）で指し、白オート
          （深さ3）と互角に渡り合ってしまう事故があった */
       if (level === 3) {
-        var accepted = sfTryMove(stStart, epoch, function (m) {
-          if (state !== stStart) return; /* 新しい対局が始まっていたら何もしない */
-          if (epoch !== difficultyEpoch) { retryAfterDifficultyChange(stStart); return; }
+        var accepted = sfTryMove(stStart, gen, function (m) {
+          if (gen !== difficultyGen) return; /* 思考中に難易度が変わった：旧世代の bestmove は指さない */
+          if (state !== stStart || posKey(state) !== keyStart || state.turn !== "b" || gameOver) return; /* 新しい対局が始まっていたら何もしない */
+          kedamaMoveActive = false;
           thinking = false;
           applyMephistoMove(m);
         }, function () {
-          if (epoch !== difficultyEpoch) { retryAfterDifficultyChange(stStart); return; }
+          if (gen !== difficultyGen) return; /* 旧世代の失敗で「つよい不可」を出さない */
           showTsuyoiUnavailable(stStart);
         });
         if (accepted) return;
-        if (sfFailed) { showTsuyoiUnavailable(stStart); return; }
-        /* 前の探索がまだ終わっていない（新しい対局直後の stop 待ち等）
+        if (sfFailed) { if (gen === difficultyGen) showTsuyoiUnavailable(stStart); return; }
+        /* 前の探索がまだ終わっていない（難易度切り替えで stop した
+           旧世代の bestmove 待ち・新しい対局直後の stop 待ち等）
            だけは失敗ではないので、少し待ってから受け直す。
            それ以外で受け付けられない状態が続くなら不可として明示する */
         var n = (retry || 0) + 1;
-        if (n > 100) { showTsuyoiUnavailable(stStart); return; }
+        if (n > 100) { if (gen === difficultyGen) showTsuyoiUnavailable(stStart); return; }
         thinking = true;
         setTimeout(function () {
-          if (state === stStart && !gameOver && state.turn === "b") kedamaMove(n);
+          /* 世代が進んでいたら、この受け直しは旧世代のものなので
+             畳む（新難易度での考え直しは難易度ハンドラ側が持つ） */
+          if (gen !== difficultyGen) return;
+          if (state === stStart && posKey(state) === keyStart && !gameOver && state.turn === "b") kedamaMove(n);
         }, 600);
         return;
       }
-      kedamaMoveLegacy(stStart, epoch, level);
+      kedamaMoveLegacy(stStart, gen, level, keyStart);
     }
-    function kedamaMoveLegacy(stStart, epoch, level) {
+    function kedamaMoveLegacy(stStart, gen, level, keyStart) {
       /* 「つよい」はここへ来ない（Stockfish 専用。使えない時は
          showTsuyoiUnavailable で明示し、内蔵エンジンへ格下げしない） */
       if (level === 3) { showTsuyoiUnavailable(stStart); return; }
       var depth = level === 2 ? 3 : 2;
       /* 考え中も BGM やアニメーションが止まらないよう、計算は時間分割の
-         非同期で行う。計算の間 thinking は true のまま（入力は受け付けない） */
+         非同期で行う。計算の間 thinking は true のまま（入力は受け付けない）。
+         計算中に難易度が切り替わったら世代チェックで打ち切り、結果は
+         捨てる（新難易度での考え直しは難易度ハンドラが手配する） */
       scoredMovesAsync(state, depth, posKeys, function () {
-        return state === stStart && !gameOver && epoch === difficultyEpoch;
+        return gen === difficultyGen && state === stStart && posKey(state) === keyStart && !gameOver;
       }, function (list) {
-        if (state !== stStart) return; /* 新しい対局が始まっていたら何もしない */
-        if (epoch !== difficultyEpoch) { retryAfterDifficultyChange(stStart); return; }
+        if (gen !== difficultyGen) return; /* 旧世代の計算結果は指さない */
+        if (state !== stStart || posKey(state) !== keyStart || state.turn !== "b") return; /* 新しい対局が始まっていたら何もしない */
+        kedamaMoveActive = false;
         thinking = false;
         if (!list || !list.length) { checkEnd(); render(); return; }
+        /* 緩さ判定も深さと同じ level で行う */
         var chosen = pickMephistoMove(list, level);
         applyMephistoMove(chosen.move);
       });
@@ -5773,13 +5853,15 @@
          返ってくる bestmove は state の世代チェックで無視され、
          sfPending だけが解放される（次の対局の初手を塞がない） */
       if (sfWorker && sfPending) { try { sfWorker.postMessage("stop"); } catch (e) {} }
+      sfClearSearchInfo(); /* 前の対局の探索状況を新しい対局へ残さない */
+      refreshEngineStatus();
       finishMoveAnim();
       drawTrail(null);
       state = initialState();
       gameHistory = []; sans = [];
       posKeys = [posKey(state)];
       selected = -1; legalCache = null; namedSq = -1;
-      gameOver = false; thinking = false; hintMove = null;
+      gameOver = false; thinking = false; kedamaMoveActive = false; hintMove = null;
       surpriseUsed = false;
       layoutPieces();
       document.getElementById("end-overlay").classList.remove("show");
@@ -5794,6 +5876,8 @@
     document.getElementById("end-again").addEventListener("click", newGame);
     document.getElementById("undo").addEventListener("click", function () {
       if (replayCtl || thinking || !gameHistory.length) return;
+      sfClearSearchInfo(); /* 戻した手の探索状況は残さない */
+      refreshEngineStatus();
       /* 戻した直後にオートが打ち直さないよう、テイクバックでオートはオフにする */
       if (autoOn) { autoOn = false; refreshAutoPanel(); stopAutoTimer(); }
       document.getElementById("end-overlay").classList.remove("show");
@@ -5819,13 +5903,12 @@
       var b = e.target.closest("button[data-level]");
       if (!b) return;
       var newLevel = parseInt(b.dataset.level, 10);
-      if (newLevel !== difficulty) {
-        difficulty = newLevel;
-        difficultyEpoch++;
-        /* Stockfish が思考中なら止める。返る bestmove は世代チェックで
-           捨てられ、新しい難易度で考え直す */
-        if (sfWorker && sfPending && sfPending.searching) { try { sfWorker.postMessage("stop"); } catch (e) {} }
-      }
+      var changed = newLevel !== difficulty;
+      difficulty = newLevel;
+      /* 切り替えたら世代を進める：進行中の思考は旧世代になり、
+         その結果（Stockfish の bestmove／内蔵エンジンの計算結果）は
+         世代チェックで捨てられる */
+      if (changed) difficultyGen++;
       if (difficulty === 3) sfInit(); /* 「つよい」用エンジンを先読みしておく */
       this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
       var names = { 1: "やさしい", 2: "ふつう", 3: "つよい" };
@@ -5845,6 +5928,38 @@
         setStatus();
         render();
         setTimeout(kedamaMove, 400);
+      } else if (changed && !gameOver && !replayCtl && state && state.turn === "b" && thinking && kedamaMoveActive) {
+        /* 思考中の切り替えは進行中の手にも反映する：旧世代の思考を
+           打ち切って、新難易度で考え直す。
+           ・Stockfish 探索中なら stop を送る。返ってくる bestmove は
+             世代チェックで捨てられる
+           ・Stockfish 起動完了待ちなら、その待ち自体を取り消す
+             （fail 側も世代チェックで捨てられる）
+           ・内蔵エンジン計算中は世代チェックで打ち切られる
+           考え直しはここで手配し、thinking は立てたままにする。
+           thinking でも開始タイマー待ちの間（kedamaMoveActive が
+           false）はここへ来ない：そのタイマーが発火時点の難易度で
+           指すため、考え直しの手配は不要で、間も保たれる */
+        if (sfWorker && sfPending) {
+          if (sfPending.searching) {
+            try { sfWorker.postMessage("stop"); } catch (err) {}
+          } else {
+            var stalePending = sfPending;
+            sfPending = null;
+            stalePending.fail();
+          }
+        }
+        sfClearSearchInfo(); /* 旧世代の探索状況を新難易度の表示に残さない */
+        refreshEngineStatus();
+        var rethinkGen = difficultyGen, rethinkState = state, rethinkKey = posKey(state);
+        setTimeout(function () {
+          /* さらに切り替わっていたら、その切り替え側が考え直しを
+             手配しているので、この手配は畳む。局面が変わっていた
+             場合（新しい対局等）も同様に畳む */
+          if (rethinkGen !== difficultyGen) return;
+          if (state !== rethinkState || posKey(state) !== rethinkKey || state.turn !== "b" || gameOver || !thinking) return;
+          kedamaMove();
+        }, 0);
       }
     });
 
