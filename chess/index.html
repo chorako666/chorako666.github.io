@@ -157,7 +157,8 @@
         flex: 1 1 auto;
         min-width: 0;
         align-self: center;
-        font-size: 12px;
+        font-size: 13px;
+        font-weight: 700;
         line-height: 1.3;
         letter-spacing: .02em;
         color: var(--ink-soft);
@@ -597,7 +598,7 @@
            するが、行間は 1.45 を確保する（build 2026-12-04-8） */
         .panel-main .btn-row { margin-top: 0 !important; }
         .panel-main .fine { margin-top: 0 !important; margin-bottom: 0 !important; font-size: 10px !important; line-height: 1.45; }
-        .lecture-note { flex: 1 1 0%; font-size: 9.5px; line-height: 1.45; }
+        .lecture-note { flex: 1 1 0%; font-size: 10.5px; font-weight: 700; line-height: 1.45; }
         /* 下部パネルは2カラム：左（約66%）におすすめ／強さ／対局／音楽を
            縦積みし、右（約34%）にスコアシートを置く。左を少し広げて
            講座案内文の折り返し行数を減らし、行間を広げた分を吸収する
@@ -1288,7 +1289,7 @@
 
           <div class="panel-foot">
             <p class="fine credit">【ゲーム作ったヒト：<a href="https://chorako666.github.io/links/" target="_blank" rel="noopener noreferrer">ちょらこ</a> ＋ <a href="https://kedama-sakaime.github.io/kedama-sites/" target="_blank" rel="noopener noreferrer">けだま</a> ＋ <a href="https://kedama-sakaime.github.io/kedama-sites/zipiemon/" target="_blank" rel="noopener noreferrer">じぴえもん</a>】</p>
-            <span class="build-inline">build 2026-12-15-1</span>
+            <span class="build-inline">build 2026-12-16-1</span>
           </div>
 
         </aside>
@@ -5292,13 +5293,10 @@
          残さない。盤の寸法はレイアウト構造の固定配分で決まるため、
          この行の出し入れでは変わらない（build 2026-12-04-7） */
       engineStatusEl.style.display = difficulty === 3 ? "" : "none";
-      /* 探索状況は250msごとに書き換わるため、その間は読み上げ対象から
-         外す（role="status" のままだと数値の更新が読み上げられ続ける）。
-         状態そのものの変化（起動完了・失敗）は従来どおり読み上げる */
-      engineStatusEl.setAttribute("aria-live", sfReady && !sfFailed && sfSearchText ? "off" : "polite");
+      engineStatusEl.setAttribute("aria-live", "polite");
       if (difficulty === 3) {
         if (sfFailed) engineStatusEl.textContent = "エンジン：Stockfish 起動失敗 ―「つよい」は使えません（内蔵エンジンへの格下げはしません）";
-        else if (sfReady) engineStatusEl.textContent = "エンジン：Stockfish（最強設定 Skill Level 20）" + (sfSearchText ? " " + sfSearchText : "");
+        else if (sfReady) engineStatusEl.textContent = "エンジン：Stockfish（最強設定 Skill Level 20）";
         else engineStatusEl.textContent = "エンジン：Stockfish 起動中…（準備ができてから「つよい」で指します）";
       } else {
         /* やさしい／ふつうでは説明行を出さない（文言自体を空にし、
@@ -5306,11 +5304,8 @@
            決まるため、難易度を切り替えてもパネルと盤の寸法は変わらない */
         engineStatusEl.textContent = "";
       }
-      /* 探索状況で状態行が2行以上になった時だけ、増えた行ぶんの余白
-         差し引き（.sf-search-info）を効かせる */
       if (enginePanelEl) {
-        enginePanelEl.classList.toggle("sf-search-info",
-          difficulty === 3 && !!sfSearchText && engineStatusEl.offsetHeight > 20);
+        enginePanelEl.classList.remove("sf-search-info");
       }
     }
     function sfFormatCount(n) {
@@ -5324,51 +5319,10 @@
       if (sfSearchTimer) { clearTimeout(sfSearchTimer); sfSearchTimer = null; }
       if (sfPending) sfPending.ignoreSearchInfo = true;
     }
-    /* Stockfish の info 行から depth／score（cp・mate）／nodes／nps を拾い、
-       「深さ24／評価+0.16／1,198,772局面／149,846局面/秒」の形にして
-       エンジン状態行へ添える。info 行は高頻度に届くため、画面への反映は
-       SF_INFO_REFRESH_MS（250ms）間隔に間引く（最新の文だけを保持し、
-       間引き中に届いた分は次の反映でまとめて出す。bestmove の直前に
-       届いた最終 info も、予約済みの反映で表示される） */
+    /* Stockfish の info 行（深さ・評価・局面数・局面/秒）は画面に表示しない。
+       エンジンの探索・bestmove の処理には一切影響させず、表示だけを行わない */
     function sfNoteSearchInfo(line) {
-      if (!sfPending || !sfPending.searching || sfPending.ignoreSearchInfo) return;
-      var parts = line.split(/\s+/), i;
-      var depth = null, scoreType = null, scoreValue = null, nodes = null, nps = null, multipv = null;
-      for (i = 1; i < parts.length - 1; i++) {
-        if (parts[i] === "depth") depth = parseInt(parts[i + 1], 10);
-        else if (parts[i] === "score" && (parts[i + 1] === "cp" || parts[i + 1] === "mate")) {
-          scoreType = parts[i + 1];
-          scoreValue = parseInt(parts[i + 2], 10);
-        }
-        else if (parts[i] === "nodes") nodes = parseInt(parts[i + 1], 10);
-        else if (parts[i] === "nps") nps = parseInt(parts[i + 1], 10);
-        else if (parts[i] === "multipv") multipv = parseInt(parts[i + 1], 10);
-      }
-      if (depth === null || isNaN(depth)) return;
-      if (multipv !== null && multipv > 1) return; /* 本線（multipv 1）だけを表示する */
-      if (!scoreType && nodes === null) return; /* currmove だけの行で上書きしない */
-      var segs = ["深さ" + depth];
-      if (scoreType === "cp" && !isNaN(scoreValue)) {
-        segs.push("評価" + (scoreValue >= 0 ? "+" : "-") + (Math.abs(scoreValue) / 100).toFixed(2));
-      } else if (scoreType === "mate" && !isNaN(scoreValue)) {
-        segs.push("評価" + (scoreValue > 0 ? "+M" + scoreValue : scoreValue < 0 ? "-M" + Math.abs(scoreValue) : "M0"));
-      }
-      if (nodes !== null && !isNaN(nodes)) segs.push(sfFormatCount(nodes) + "局面");
-      if (nps !== null && !isNaN(nps)) segs.push(sfFormatCount(nps) + "局面/秒");
-      var text = segs.join("／");
-      if (text === sfSearchText) return;
-      sfSearchText = text;
-      var now = Date.now(), wait = SF_INFO_REFRESH_MS - (now - sfSearchShownAt);
-      if (wait <= 0) {
-        sfSearchShownAt = now;
-        refreshEngineStatus();
-      } else if (!sfSearchTimer) {
-        sfSearchTimer = setTimeout(function () {
-          sfSearchTimer = null;
-          sfSearchShownAt = Date.now();
-          refreshEngineStatus();
-        }, wait);
-      }
+      return;
     }
     function stateToFEN(st) {
       var rows = [], r, f, pc, row, empty;
