@@ -1289,7 +1289,7 @@
 
           <div class="panel-foot">
             <p class="fine credit">【ゲーム作ったヒト：<a href="https://chorako666.github.io/links/" target="_blank" rel="noopener noreferrer">ちょらこ</a> ＋ <a href="https://kedama-sakaime.github.io/kedama-sites/" target="_blank" rel="noopener noreferrer">けだま</a> ＋ <a href="https://kedama-sakaime.github.io/kedama-sites/zipiemon/" target="_blank" rel="noopener noreferrer">じぴえもん</a>】</p>
-            <span class="build-inline">build 2026-12-16-1</span>
+            <span class="build-inline">build 2026-12-16-2</span>
           </div>
 
         </aside>
@@ -5080,11 +5080,9 @@
       autoOn = on;
       refreshAutoPanel();
       if (on) {
-        say("オート、オンだね。ここからはキミの分も俺が相手をするよ。盤、見てて？");
         scheduleAuto(3400);
       } else {
         stopAutoTimer();
-        say("オート、オフ。キミの手に戻すね。さあ、どう打つ？");
       }
     }
     autoToggle.addEventListener("click", function () { if (replayCtl) return; setAuto(!autoOn); });
@@ -5874,7 +5872,6 @@
       var descEl = document.getElementById("difficulty-desc");
       if (descEl) descEl.textContent = descs[difficulty];
       refreshEngineStatus();
-      say("強さは「" + names[difficulty] + "」ね。次の俺の手から変えるよ。");
       /* 「つよい不可」で止まっていた対局は、切り替え直後の黒番から
          新しい難易度で再開する（白番の時は通常どおり次の手から） */
       if (!gameOver && !replayCtl && state && state.turn === "b" && !thinking) {
