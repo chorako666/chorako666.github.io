@@ -64,12 +64,8 @@
   .has-new { position: relative; }
   .new-badge {
     position: absolute; top: -13px; right: -2px;
-    font-family: "PixelMplus12", "DotGothic16", sans-serif;
-    font-size: 12px; font-weight: 700; color: #e60012;
-    letter-spacing: 1px; line-height: 1; pointer-events: none;
-    animation: newblink 1s steps(2, start) infinite;
+    pointer-events: none;
   }
-  @keyframes newblink { to { visibility: hidden; } }
 
   /* ===== タイトルバー ===== */
   .titlebar {
@@ -225,8 +221,8 @@
     <a class="menu" href="https://raw.githubusercontent.com/chorako666/files/refs/heads/main/%E7%8E%8B%E3%82%92%E6%8E%A2%E3%81%97%E3%81%A6%E3%81%84%E3%81%BE%E3%81%99.png" target="_blank" rel="noopener">Edit</a>
     <a class="menu" href="https://raw.githubusercontent.com/chorako666/files/refs/heads/main/%E3%81%88%E3%81%84%E3%81%88%E3%82%93%E3%81%AE%E3%81%84%E3%81%AE%E3%81%A1.png" target="_blank" rel="noopener">View</a>
     <a class="menu" href="https://taittsuu.com/users/chorako_88/status/51824123" target="_blank" rel="noopener">Options</a>
-    <a class="menu has-new" href="https://chorako666.github.io/mephi-display/" target="_blank" rel="noopener"><span class="new-badge">NEW</span>Help</a>
-    <a class="menu has-new" href="https://chorako666.github.io/mephi-display/wallpaper.html" target="_blank" rel="noopener"><span class="new-badge">NEW</span>Download</a>
+    <a class="menu has-new" href="https://chorako666.github.io/mephi-display/" target="_blank" rel="noopener"><img class="new-badge" src="assets/new.gif" alt="NEW">Help</a>
+    <a class="menu has-new" href="https://chorako666.github.io/mephi-display/wallpaper.html" target="_blank" rel="noopener"><img class="new-badge" src="assets/new.gif" alt="NEW">Download</a>
     <span class="break"></span>
     <a class="mm" href="https://marshmallow-qa.com/6s5wkjv7bw3inqo?t=ITzLZz&amp;utm_medium=url_text&amp;utm_source=promotion" target="_blank" rel="noopener">marshmallow.exe</a>
     <a class="discord" href="https://discord.com/users/493664764493561856" target="_blank" rel="noopener">discord.exe</a>
@@ -272,7 +268,7 @@
     <a class="iconbtn bevel" href="https://wavebox.me/wave/9zupf1cpmw5pm1ws/" target="_blank" rel="noopener" aria-label="Wavebox"><span class="press">
       <svg width="100%" height="100%" stroke="#111" fill="#111" stroke-width="0" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M464 512a48 48 0 1 0 96 0 48 48 0 1 0-96 0zm200 0a48 48 0 1 0 96 0 48 48 0 1 0-96 0zm-400 0a48 48 0 1 0 96 0 48 48 0 1 0-96 0zm661.2-173.6c-22.6-53.7-55-101.9-96.3-143.3a444.35 444.35 0 0 0-143.3-96.3C630.6 75.7 572.2 64 512 64h-2c-60.6.3-119.3 12.3-174.5 35.9a445.35 445.35 0 0 0-142 96.5c-40.9 41.3-73 89.3-95.2 142.8-23 55.4-34.6 114.3-34.3 174.9A449.4 449.4 0 0 0 112 714v152a46 46 0 0 0 46 46h152.1A449.4 449.4 0 0 0 510 960h2.1c59.9 0 118-11.6 172.7-34.3a444.48 444.48 0 0 0 142.8-95.2c41.3-40.9 73.8-88.7 96.5-142 23.6-55.2 35.6-113.9 35.9-174.5.3-60.9-11.5-120-34.8-175.6zm-151.1 438C704 845.8 611 884 512 884h-1.7c-60.3-.3-120.2-15.3-173.1-43.5l-8.4-4.5H188V695.2l-4.5-8.4C155.3 633.9 140.3 574 140 513.7c-.4-99.7 37.7-193.3 107.6-263.8 69.8-70.5 163.1-109.5 262.8-109.9h1.7c50 0 98.5 9.7 144.2 28.9 44.6 18.7 84.6 45.6 119 80 34.3 34.3 61.3 74.4 80 119 19.4 46.2 29.1 95.2 28.9 145.8-.6 99.6-39.7 192.9-110.1 262.7z"></path></svg>
     </span></a>
-    <a class="iconbtn bevel has-new" href="https://chorako666.github.io/chess/" target="_blank" rel="noopener" aria-label="チェス"><span class="new-badge">NEW</span><span class="press">
+    <a class="iconbtn bevel has-new" href="https://chorako666.github.io/chess/" target="_blank" rel="noopener" aria-label="チェス"><img class="new-badge" src="assets/new.gif" alt="NEW"><span class="press">
       <svg viewBox="3.4 0.7 17.2 20.6" width="100%" height="100%" fill="#111" aria-hidden="true"><path d="M11 1.5h2v2h2v2h-2v2h-2v-2H9v-2h2zM4.5 20.5h15V18h-15zM5 17l-.8-7.5L9 13l3-4.5L15 13l4.8-3.5L19 17z"/></svg>
     </span></a>
   </div>
